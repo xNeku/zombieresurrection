@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://src/characters/equipment_data.gd" id="1_equip"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf" id="2_scene"]
+[ext_resource type="Material" path="res://src/characters/materials/zombie_eyes.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_equip")
+id = &"zombie_eyes"
+display_name = "Ojos de zombi"
+slot = 7
+skinned = true
+scene = ExtResource("2_scene")
+mesh_names = PackedStringArray("Eyes")
+material_override = ExtResource("3_mat")

@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/characters/survivor/survivor.gd" id="1_avatar"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb" id="2_ual"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/animations/KayKit_Animations.glb" id="3_kaykit"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimLegs"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeTimeSeek" id="SeekLegs"]
+
+[sub_resource type="AnimationNodeTimeScale" id="SpeedLegs"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimUpper"]
+animation = &"Pistol_Idle"
+
+[sub_resource type="AnimationNodeTimeSeek" id="SeekUpper"]
+
+[sub_resource type="AnimationNodeTimeScale" id="SpeedUpper"]
+
+[sub_resource type="AnimationNodeBlend2" id="Mix"]
+filter_enabled = true
+filters = ["Armature/GeneralSkeleton:Spine", "Armature/GeneralSkeleton:Chest", "Armature/GeneralSkeleton:UpperChest", "Armature/GeneralSkeleton:Neck", "Armature/GeneralSkeleton:Head", "Armature/GeneralSkeleton:LeftShoulder", "Armature/GeneralSkeleton:LeftUpperArm", "Armature/GeneralSkeleton:LeftLowerArm", "Armature/GeneralSkeleton:LeftHand", "Armature/GeneralSkeleton:RightShoulder", "Armature/GeneralSkeleton:RightUpperArm", "Armature/GeneralSkeleton:RightLowerArm", "Armature/GeneralSkeleton:RightHand", "Armature/GeneralSkeleton:WeaponR", "Armature/GeneralSkeleton:WeaponL", "Armature/GeneralSkeleton:LeftThumbMetacarpal", "Armature/GeneralSkeleton:LeftThumbProximal", "Armature/GeneralSkeleton:LeftThumbDistal", "Armature/GeneralSkeleton:LeftIndexProximal", "Armature/GeneralSkeleton:LeftIndexIntermediate", "Armature/GeneralSkeleton:LeftIndexDistal", "Armature/GeneralSkeleton:LeftMiddleProximal", "Armature/GeneralSkeleton:LeftMiddleIntermediate", "Armature/GeneralSkeleton:LeftMiddleDistal", "Armature/GeneralSkeleton:LeftRingProximal", "Armature/GeneralSkeleton:LeftRingIntermediate", "Armature/GeneralSkeleton:LeftRingDistal", "Armature/GeneralSkeleton:LeftLittleProximal", "Armature/GeneralSkeleton:LeftLittleIntermediate", "Armature/GeneralSkeleton:LeftLittleDistal", "Armature/GeneralSkeleton:RightThumbMetacarpal", "Armature/GeneralSkeleton:RightThumbProximal", "Armature/GeneralSkeleton:RightThumbDistal", "Armature/GeneralSkeleton:RightIndexProximal", "Armature/GeneralSkeleton:RightIndexIntermediate", "Armature/GeneralSkeleton:RightIndexDistal", "Armature/GeneralSkeleton:RightMiddleProximal", "Armature/GeneralSkeleton:RightMiddleIntermediate", "Armature/GeneralSkeleton:RightMiddleDistal", "Armature/GeneralSkeleton:RightRingProximal", "Armature/GeneralSkeleton:RightRingIntermediate", "Armature/GeneralSkeleton:RightRingDistal", "Armature/GeneralSkeleton:RightLittleProximal", "Armature/GeneralSkeleton:RightLittleIntermediate", "Armature/GeneralSkeleton:RightLittleDistal"]
+
+[sub_resource type="AnimationNodeBlendTree" id="Tree"]
+nodes/legs/node = SubResource("AnimLegs")
+nodes/legs/position = Vector2(-400, 0)
+nodes/legs_seek/node = SubResource("SeekLegs")
+nodes/legs_seek/position = Vector2(-220, 0)
+nodes/legs_speed/node = SubResource("SpeedLegs")
+nodes/legs_speed/position = Vector2(-60, 0)
+nodes/upper/node = SubResource("AnimUpper")
+nodes/upper/position = Vector2(-400, 200)
+nodes/upper_seek/node = SubResource("SeekUpper")
+nodes/upper_seek/position = Vector2(-220, 200)
+nodes/upper_speed/node = SubResource("SpeedUpper")
+nodes/upper_speed/position = Vector2(-60, 200)
+nodes/mix/node = SubResource("Mix")
+nodes/mix/position = Vector2(120, 80)
+nodes/output/position = Vector2(300, 80)
+node_connections = [&"legs_seek", 0, &"legs", &"legs_speed", 0, &"legs_seek", &"upper_seek", 0, &"upper", &"upper_speed", 0, &"upper_seek", &"mix", 0, &"legs_speed", &"mix", 1, &"upper_speed", &"output", 0, &"mix"]
+
+[node name="Survivor" type="Node3D"]
+script = ExtResource("1_avatar")
+slot_attachments = {
+0: NodePath("Model/Armature/GeneralSkeleton/HandR/GripR"),
+1: NodePath("Model/Armature/GeneralSkeleton/HandL/GripL")
+}
+looping_clips = PackedStringArray("Idle", "Jog_Fwd", "Walk", "Sprint", "Crouch_Fwd", "Crouch_Idle", "Pistol_Idle", "Running_A", "Running_B", "Walking_A", "Walking_B", "Walking_C", "Walking_Backwards", "Running_Strafe_Left", "Running_Strafe_Right", "2H_Ranged_Aiming", "1H_Ranged_Aiming", "Unarmed_Idle", "Jump_Idle", "Jump", "Spell_Simple_Idle", "Lie_Idle", "Sit_Floor_Idle")
+extra_animation_sources = Array[PackedScene]([ExtResource("3_kaykit")])
+animation_bone_remap = {
+"hand.l": "LeftHand",
+"hand.r": "RightHand",
+"handslot.l": "WeaponL",
+"handslot.r": "WeaponR"
+}
+extra_bones = {
+"WeaponL": ["LeftHand", Transform3D(0, -1, 0, -1, 0, 0, 0, 0, -1, 0, 0.085, 0.03)],
+"WeaponR": ["RightHand", Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0, 0.085, 0.03)]
+}
+
+[node name="Model" parent="." instance=ExtResource("2_ual")]
+
+[node name="HandR" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton"]
+bone_name = "WeaponR"
+
+[node name="GripR" type="Node3D" parent="Model/Armature/GeneralSkeleton/HandR"]
+
+[node name="HandL" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton"]
+bone_name = "WeaponL"
+
+[node name="GripL" type="Node3D" parent="Model/Armature/GeneralSkeleton/HandL"]
+
+[node name="Mannequin" parent="Model/Armature/GeneralSkeleton"]
+visible = false
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("Tree")
+anim_player = NodePath("../Model/AnimationPlayer")
+active = false
+parameters/legs_speed/scale = 1.0
+parameters/upper_speed/scale = 1.0
+parameters/mix/blend_amount = 1.0
+
+[editable path="Model"]

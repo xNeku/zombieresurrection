@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="SpriteSheetLayout" format=3]
+
+[ext_resource type="Script" path="res://src/zombies/sprite_anim.gd" id="1_anim"]
+[ext_resource type="Script" path="res://src/zombies/sprite_sheet_layout.gd" id="2_layout"]
+
+[sub_resource type="Resource" id="A0"]
+script = ExtResource("1_anim")
+name = &"idle"
+clip = "Idle"
+frames = 4
+fps = 5
+loop = true
+clip_start = 0
+clip_end = 1
+zombie_pose = 1
+
+[sub_resource type="Resource" id="A1"]
+script = ExtResource("1_anim")
+name = &"walk"
+clip = "Walk"
+frames = 8
+fps = 8
+loop = true
+clip_start = 0
+clip_end = 1
+zombie_pose = 1
+
+[sub_resource type="Resource" id="A2"]
+script = ExtResource("1_anim")
+name = &"run"
+clip = "Jog_Fwd"
+frames = 8
+fps = 12
+loop = true
+clip_start = 0
+clip_end = 1
+zombie_pose = 1.2
+
+[sub_resource type="Resource" id="A3"]
+script = ExtResource("1_anim")
+name = &"attack"
+clip = "Punch_Cross"
+frames = 6
+fps = 10
+loop = false
+clip_start = 0
+clip_end = 1
+zombie_pose = 0.35
+
+[sub_resource type="Resource" id="A4"]
+script = ExtResource("1_anim")
+name = &"hit"
+clip = "Hit_Chest"
+frames = 3
+fps = 12
+loop = false
+clip_start = 0
+clip_end = 0.6
+zombie_pose = 0.6
+
+[sub_resource type="Resource" id="A5"]
+script = ExtResource("1_anim")
+name = &"death"
+clip = "Death01"
+frames = 8
+fps = 10
+loop = false
+clip_start = 0
+clip_end = 1
+zombie_pose = 0.3
+
+[sub_resource type="Resource" id="A6"]
+script = ExtResource("1_anim")
+name = &"tear"
+clip = "Punch_Jab"
+frames = 6
+fps = 10
+loop = true
+clip_start = 0
+clip_end = 1
+zombie_pose = 0.5
+
+[sub_resource type="Resource" id="A7"]
+script = ExtResource("1_anim")
+name = &"slam"
+clip = "Sword_Attack"
+frames = 6
+fps = 9
+loop = false
+clip_start = 0
+clip_end = 1
+zombie_pose = 0.2
+
+[sub_resource type="Resource" id="A8"]
+script = ExtResource("1_anim")
+name = &"roar"
+clip = "Spell_Simple_Enter"
+frames = 4
+fps = 6
+loop = false
+clip_start = 0
+clip_end = 1
+zombie_pose = 0
+
+[sub_resource type="Resource" id="A9"]
+script = ExtResource("1_anim")
+name = &"charge"
+clip = "Sprint"
+frames = 6
+fps = 14
+loop = true
+clip_start = 0
+clip_end = 1
+zombie_pose = 0.8
+
+[resource]
+script = ExtResource("2_layout")
+frame_size = Vector2i(64, 72)
+pixels_per_meter = 32.0
+directions = 8
+feet_v = 0.9
+anims = Array[ExtResource("1_anim")]([SubResource("A0"), SubResource("A1"), SubResource("A2"), SubResource("A3"), SubResource("A4"), SubResource("A5"), SubResource("A6"), SubResource("A7"), SubResource("A8"), SubResource("A9")])

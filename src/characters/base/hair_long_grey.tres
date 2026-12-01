@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://src/characters/equipment_data.gd" id="1_equip"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf" id="2_scene"]
+[ext_resource type="Material" path="res://src/characters/materials/hair_grey.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_equip")
+id = &"hair_long_grey"
+display_name = "hair_long_grey"
+slot = 8
+skinned = true
+scene = ExtResource("2_scene")
+material_override = ExtResource("3_mat")

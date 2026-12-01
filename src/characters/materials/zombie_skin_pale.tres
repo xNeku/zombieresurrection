@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/world_lit.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/quaternius/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Dark.png" id="2_tex"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(0.75, 0.72, 0.66, 1)
+shader_parameter/albedo_texture = ExtResource("2_tex")
+shader_parameter/use_wear_mask = true
+shader_parameter/grime_amount = 0.7
+shader_parameter/blood_amount = 0.7

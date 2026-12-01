@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://src/characters/equipment_data.gd" id="1_equipmentd"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf" id="2_superherom"]
+[ext_resource type="Material" path="res://src/characters/base/body_male_material.tres" id="3_bodymalema"]
+
+[resource]
+script = ExtResource("1_equipmentd")
+id = &"body_male"
+display_name = "Cuerpo (hombre)"
+slot = 6
+skinned = true
+scene = ExtResource("2_superherom")
+mesh_names = PackedStringArray("SuperHero_Male")
+material_override = ExtResource("3_bodymalema")

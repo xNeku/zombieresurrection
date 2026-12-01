@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/characters/zombie/zombie_model.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://src/characters/zombie/items/zombie_body_pale.tres" id="2_item"]
+[ext_resource type="Resource" path="res://src/characters/zombie/items/zombie_eyes.tres" id="3_item"]
+[ext_resource type="Resource" path="res://src/characters/base/hair_long_grey.tres" id="4_item"]
+[ext_resource type="Resource" path="res://src/characters/zombie/items/zombie_b_jacket.tres" id="5_item"]
+[ext_resource type="Resource" path="res://src/characters/zombie/items/zombie_b_pants.tres" id="6_item"]
+[ext_resource type="Resource" path="res://src/characters/zombie/items/zombie_b_shoes.tres" id="7_item"]
+
+[node name="ZombieB" instance=ExtResource("1_base")]
+default_items = {
+6: ExtResource("2_item"),
+7: ExtResource("3_item"),
+8: ExtResource("4_item"),
+12: ExtResource("5_item"),
+10: ExtResource("6_item"),
+11: ExtResource("7_item")
+}
