@@ -58,10 +58,10 @@ func is_free(p: Vector3) -> bool:
 	return astar.is_in_boundsv(c) and not astar.is_point_solid(c)
 
 
-## ¿Se puede ir en línea recta? (mirando la rejilla cada media celda).
+## ¿Se puede ir en línea recta? (mirando la rejilla cada celda).
 func clear_line(a: Vector3, b: Vector3) -> bool:
 	var flat := Vector2(b.x - a.x, b.z - a.z)
-	var steps := ceili(flat.length() / (cell * 0.5))
+	var steps := ceili(flat.length() / cell)
 	for i in range(1, steps):
 		var p := a.lerp(b, float(i) / steps)
 		var c := to_cell(p)

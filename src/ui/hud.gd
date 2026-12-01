@@ -130,7 +130,7 @@ func _update_boss() -> void:
 	if boss:
 		boss_name.text = boss.type.display_name.to_upper()
 		boss_bar.max_value = boss.max_health
-		boss_bar.value = boss.health if multiplayer.is_server() else boss.max_health
+		boss_bar.value = boss.health
 
 
 func _update_vote() -> void:

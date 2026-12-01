@@ -23,8 +23,11 @@ func rows() -> int:
 	return anims.size() * directions
 
 
+var _indices := {}
+
+
 func index_of(anim_name: StringName) -> int:
-	for i in anims.size():
-		if anims[i].name == anim_name:
-			return i
-	return 0
+	if _indices.is_empty():
+		for i in anims.size():
+			_indices[anims[i].name] = i
+	return _indices.get(anim_name, 0)

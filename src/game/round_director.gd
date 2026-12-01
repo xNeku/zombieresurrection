@@ -138,6 +138,53 @@ func _process(delta: float) -> void:
 	_check_power_ups()
 
 
+# --- Separación entre zombis (host) --------------------------------------
+## Cada frame de física se calcula el empujón de un tercio de los zombis con una rejilla espacial: así no se
+## amontonan en el mismo punto ni atraviesan a los jugadores, sin física entre ellos.
+
+const SEPARATION_CELL := 1.5
+var _separation_turn := 0
+
+
+func _physics_process(_delta: float) -> void:
+	if not multiplayer.is_server() or _alive.is_empty():
+		return
+	var grid := {}
+	for zombie in _alive:
+		var key := Vector2i(floori(zombie.global_position.x / SEPARATION_CELL), floori(zombie.global_position.z / SEPARATION_CELL))
+		if grid.has(key):
+			(grid[key] as Array).append(zombie)
+		else:
+			grid[key] = [zombie]
+	var list := players()
+	_separation_turn = (_separation_turn + 1) % 3
+	for i in range(_separation_turn, _alive.size(), 3):
+		var zombie := _alive[i]
+		var p := zombie.global_position
+		var key := Vector2i(floori(p.x / SEPARATION_CELL), floori(p.z / SEPARATION_CELL))
+		var push := Vector3.ZERO
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				var cell: Array = grid.get(key + Vector2i(dx, dz), [])
+				for other: Zombie in cell:
+					if other == zombie:
+						continue
+					var d := p - other.global_position
+					d.y = 0.0
+					var reach := (zombie.type.radius * zombie.type.scale + other.type.radius * other.type.scale) * 1.1
+					var length := d.length()
+					if length < reach and length > 0.001:
+						push += d / length * (reach - length)
+		for player in list:
+			var d := p - player.global_position
+			d.y = 0.0
+			var length := d.length()
+			var reach := zombie.type.radius * zombie.type.scale + 0.4
+			if length < reach and length > 0.001:
+				push += d / length * (reach - length) * 2.0
+		zombie.push = push * 5.0
+
+
 # --- Rondas ---------------------------------------------------------------
 
 func round_health(r: int) -> float:
@@ -362,7 +409,7 @@ func _spawn_zombie(id: int, type_index: int, at: Vector3, health: float, speed: 
 	var barricade := get_node_or_null(barricade_path) as Barricade if not barricade_path.is_empty() else null
 	zombie.setup(self, type, type_index, health, speed, barricade, true)
 	zombie_root.add_child(zombie, true)
-	zombie.global_position = barricade.outside.global_position if barricade else at
+	zombie.global_position = barricade.outside.global_position if barricade else Vector3(at.x, 0.0, at.z)
 	zombie.yaw = randf() * TAU
 	zombies[id] = zombie
 	_alive.append(zombie)
@@ -430,7 +477,7 @@ func _send_sync() -> void:
 	for zombie in _alive:
 		ids.append(zombie.zid)
 		var p := zombie.global_position
-		data.append_array([p.x, p.y, p.z, zombie.yaw, zombie.anim, zombie.rise, zombie._anim_speed])
+		data.append_array([p.x, p.y, p.z, zombie.yaw, zombie.anim, zombie.rise, zombie._anim_speed, zombie.health])
 	_sync_zombies.rpc(ids, data)
 
 
@@ -439,8 +486,9 @@ func _sync_zombies(ids: PackedInt32Array, data: PackedFloat32Array) -> void:
 	for i in ids.size():
 		var zombie: Zombie = zombies.get(ids[i])
 		if zombie and zombie.is_alive():
-			var o := i * 7
+			var o := i * 8
 			zombie.net_update(Vector3(data[o], data[o + 1], data[o + 2]), data[o + 3], int(data[o + 4]), data[o + 5], data[o + 6])
+			zombie.health = data[o + 7]
 
 
 # --- Fin de partida -------------------------------------------------------

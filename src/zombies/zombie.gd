@@ -16,13 +16,14 @@ const HIT_CRIT := 8
 
 enum State { RISING, TO_BARRICADE, TEARING, CLIMBING, CHASE, ATTACK, SPECIAL, STAGGER, DEAD }
 
+## Cada cuánto piensa (s). Lejos de los jugadores, el triple. 0 = cada frame (jefe).
+@export var think_interval := 0.1
 ## Segundos para arrancar cada tabla.
 @export var tear_time := 1.1
 ## Segundos saliendo del suelo.
 @export var rise_time := 1.3
 ## Cada cuánto recalcula el camino (s).
 @export var repath_time := 0.7
-@export var gravity := 20.0
 @export var corpse_time := 2.5
 
 var zid := 0
@@ -47,6 +48,12 @@ var barricade: Barricade
 var _path := PackedVector3Array()
 var _path_index := 0
 var _repath := 0.0
+## Empujón de separación con los zombis de alrededor (lo calcula el director).
+var push := Vector3.ZERO
+var _direct := true
+var _think_left := 0.0
+var _think_time := 0.0
+var _move := Vector3.ZERO
 var _retarget := 0.0
 var _state_time := 0.0
 var _hit_done := false
@@ -78,6 +85,7 @@ func setup(new_director: RoundDirector, new_type: ZombieType, new_type_index: in
 		state = State.RISING
 		rise = 1.0
 	_ability_cooldown = randf_range(type.ability_cooldown.x, type.ability_cooldown.y)
+	_think_left = randf() * think_interval
 	($Collision.shape as CapsuleShape3D).radius = type.radius * type.scale
 	($Collision.shape as CapsuleShape3D).height = 1.8 * type.scale
 	$Collision.position.y = 0.9 * type.scale
@@ -174,10 +182,53 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_haste = maxf(0.0, _haste - delta)
 	_ability_cooldown -= delta
+	if state == State.RISING:
+		rise = maxf(0.0, 1.0 - _state_time / rise_time)
+	elif state == State.CLIMBING:
+		var t := minf(1.0, _state_time / 0.9)
+		global_position = _climb_from.lerp(barricade.inside.global_position, t) + Vector3(0, sin(t * PI) * 0.6, 0)
+		if t >= 1.0:
+			global_position.y = barricade.inside.global_position.y
+			barricade = null
+			_enter(State.CHASE)
+		return
+	# pensar (estados, objetivo, camino, animación) no hace falta a cada frame: cada `think_interval`, repartido
+	_think_left -= delta
+	_think_time += delta
+	if _think_left <= 0.0:
+		var far := target == null or not is_instance_valid(target) or target.global_position.distance_squared_to(global_position) > 900.0
+		_think_left = think_interval * (3.0 if far else 1.0)
+		_move = _think(_think_time)
+		_think_time = 0.0
+	var move := _move
+	var wanted := move * speed * (1.35 if _haste > 0.0 else 1.0)
+	velocity = Vector3(wanted.x + _knock.x + push.x, 0.0, wanted.z + _knock.z + push.z)
+	_knock = _knock.move_toward(Vector3.ZERO, delta * 14.0)
+	_slide(delta)
+
+
+## Movimiento barato (sin move_and_slide): avanza por la rejilla de caminos del director; si choca con una celda
+## bloqueada (pared, valla, puerta cerrada) resbala por el eje que quede libre. Los zombis no se atraviesan entre
+## ellos gracias a `push` (separación del director). Con cientos de zombis esto es varias veces más barato.
+func _slide(delta: float) -> void:
+	var step := velocity * delta
+	if step.length_squared() < 0.000001:
+		return
+	var nav := director.nav
+	var here := global_position
+	if not nav.is_free(here) or nav.is_free(here + step):
+		global_position = here + step
+	elif nav.is_free(here + Vector3(step.x, 0, 0)):
+		global_position.x += step.x
+	elif nav.is_free(here + Vector3(0, 0, step.z)):
+		global_position.z += step.z
+
+
+## Máquina de estados (cada `think_interval`). Devuelve hacia dónde andar.
+func _think(delta: float) -> Vector3:
 	var move := Vector3.ZERO
 	match state:
 		State.RISING:
-			rise = maxf(0.0, 1.0 - _state_time / rise_time)
 			_set_anim(&"idle")
 			if rise <= 0.0:
 				_enter(State.CHASE)
@@ -191,20 +242,11 @@ func _physics_process(delta: float) -> void:
 			_set_anim(&"tear")
 			if barricade.planks <= 0:
 				_climb_from = global_position
-				collision_mask = 0
+				_set_anim(&"walk")
 				_enter(State.CLIMBING)
 			elif _state_time > tear_time:
 				_state_time = 0.0
 				barricade.tear()
-		State.CLIMBING:
-			var t := minf(1.0, _state_time / 0.9)
-			global_position = _climb_from.lerp(barricade.inside.global_position, t) + Vector3(0, sin(t * PI) * 0.6, 0)
-			_set_anim(&"walk")
-			if t >= 1.0:
-				collision_mask = 1 | 2 | 4
-				barricade = null
-				_enter(State.CHASE)
-			return
 		State.CHASE:
 			move = _chase(delta)
 		State.ATTACK:
@@ -215,21 +257,14 @@ func _physics_process(delta: float) -> void:
 			_set_anim(&"hit")
 			if _state_time > 0.35:
 				_enter(State.CHASE)
-	var wanted := move * speed * (1.35 if _haste > 0.0 else 1.0)
-	velocity.x = wanted.x + _knock.x
-	velocity.z = wanted.z + _knock.z
-	_knock = _knock.move_toward(Vector3.ZERO, delta * 14.0)
-	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
-	move_and_slide()
-	if global_position.y < -10.0:
-		health = 0.0
-		director.zombie_killed(self, "", 0, false)
+	return move
 
 
 func _enter(new_state: State) -> void:
 	state = new_state
 	_state_time = 0.0
 	_hit_done = false
+	_think_left = 0.0
 
 
 func _set_anim(anim_name: StringName, anim_speed: float = 1.0) -> void:
@@ -246,7 +281,7 @@ func _flat_distance(to: Vector3) -> float:
 
 func _face(dir: Vector3) -> void:
 	if Vector2(dir.x, dir.z).length() > 0.01:
-		yaw = lerp_angle(yaw, atan2(dir.x, dir.z), 0.25)
+		yaw = lerp_angle(yaw, atan2(dir.x, dir.z), 0.6)
 
 
 func _toward(point: Vector3) -> Vector3:
@@ -289,15 +324,19 @@ func _chase(delta: float) -> Vector3:
 		_enter(State.ATTACK)
 		return Vector3.ZERO
 	_set_anim(_move_anim(), _move_anim_speed())
-	# camino: directo si no hay nada en medio; si no, por la rejilla del director
-	if director.nav.clear_line(global_position, target.global_position):
-		_path = PackedVector3Array()
-		return _toward(target.global_position)
+	# camino: directo si no hay nada en medio; si no, por la rejilla del director. Se decide cada `repath_time`
+	# (no a cada frame: con cientos de zombis es lo que más cuesta)
 	_repath -= delta
-	if _repath <= 0.0 or _path_index >= _path.size():
+	if _repath <= 0.0:
 		_repath = repath_time * randf_range(0.8, 1.3)
-		_path = director.nav.find_path(global_position, target.global_position)
+		_direct = distance < 2.5 or director.nav.clear_line(global_position, target.global_position)
+		_path = PackedVector3Array() if _direct else director.nav.find_path(global_position, target.global_position)
 		_path_index = mini(1, _path.size())
+		# camino parcial (el jugador está detrás de algo cerrado): no buscar otra vez hasta dentro de un rato
+		if not _direct and (_path.is_empty() or _path[_path.size() - 1].distance_to(target.global_position) > 3.0):
+			_repath = 3.0
+	if _direct or _path.is_empty():
+		return _toward(target.global_position)
 	while _path_index < _path.size() and _flat_distance(_path[_path_index]) < 0.6:
 		_path_index += 1
 	if _path_index < _path.size():
@@ -390,7 +429,7 @@ func _do_special(_delta: float) -> Vector3:
 				if player.is_alive() and not _hit_players.has(player) and player.global_position.distance_to(global_position) < 1.4 * type.scale:
 					_hit_players[player] = true
 					_damage_player(player, type.damage * 1.3 * director.zombie_damage_scale(), false)
-			if _state_time > 1.8 or (get_slide_collision_count() > 0 and _state_time > 0.9):
+			if _state_time > 1.8:
 				_enter(State.CHASE)
 			return _special_dir * (11.0 / maxf(speed, 0.1))
 		"roar":
