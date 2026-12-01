@@ -4,13 +4,13 @@
 
 [resource]
 shader = ExtResource("1_pixelpostg")
-shader_parameter/exposure = 1.4
+shader_parameter/exposure = 1.75
 shader_parameter/filmic = true
 shader_parameter/temperature = 0.04
 shader_parameter/contrast = 1.1
 shader_parameter/saturation = 0.85
 shader_parameter/shadow_tint = Color(0.1, 0.07, 0.06, 1)
 shader_parameter/shadow_tint_amount = 0.2
-shader_parameter/vignette = 0.55
+shader_parameter/vignette = 0.35
 shader_parameter/color_levels = 0.0
 shader_parameter/dither = 0.0
