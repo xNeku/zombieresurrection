@@ -1,0 +1,151 @@
+# AGENTS.md: reglas del proyecto Zombie Resurrection
+
+Este archivo lo leen **todas** las IAs que trabajan en el repo (Claude Code, Codex...) y también las personas.
+Si cambias una convención, actualiza este archivo en el mismo commit.
+
+## Contexto
+
+- Motor: **Godot 4.7.2**, GDScript con tipado estático, renderer *Compatibility* (OpenGL).
+- Juego: supervivencia por rondas **coop** (local en pantalla compartida y online) con **cámara isométrica** estilo
+  Diablo. Mecánicas del género de zombis por rondas + capa roguelike (bufos). Diseño en `docs/GDD.md`, tareas en
+  `docs/BACKLOG.md`.
+- Base técnica copiada de GreedIT (red, cámara, vista pixelada, shader único, personaje). **No se toca GreedIT.**
+- Idioma: comentarios, docs y textos del juego en **español**. Identificadores de código en **inglés**.
+- Nombres propios: bebidas, armas, potenciadores y jefes tienen **nombres originales** (nada de marcas de otros juegos).
+
+## Prioridades
+
+1. **Rendimiento** antes que nada: el juego tiene que aguantar 150-300 zombis a la vez (ver "Rendimiento").
+2. Las decisiones de arte las toma el dueño. La dirección actual (elegida por él): oscuro y sombrío, colores de
+   Diablo 2, niebla por el suelo, mucho gore, interfaz de piedra y bronce. Nada de estética genérica ("slop").
+   Si cambias el aspecto de algo, enséñale capturas y que elija.
+
+## Regla de oro: escenas y nodos reales
+
+- Todo lo que se ve o se toca en el editor **es una escena (`.tscn`) o un recurso (`.tres`)**. Nada de construir
+  árboles de nodos, animaciones o UI por código en `_ready()`. El código **instancia** escenas.
+- Las animaciones viven en `AnimationPlayer`/`AnimationTree` dentro de la escena. Los números de balance viven en
+  recursos (`WeaponData`, `PerkData`, `BuffData`, `ZombieType`, `PowerUpData`).
+- Excepción medida y documentada: los zombis no tienen malla propia; los dibuja `ZombieRenderer` (MultiMesh). El
+  aspecto se edita en su `ZombieType` (.tres) y en la hoja horneada.
+
+## Estructura
+
+```
+assets/
+  models/quaternius/      cuerpo base y Universal Animation Library (animaciones del personaje)
+  models/kaykit_adventurers/ animaciones de armas (KayKit_Animations.glb) y el cuchillo
+  models/lowpoly_environment/ árboles, rocas, arbustos (pack del dueño)
+  models/survivors/       ropa rota y cuerpo de zombi generados con Blender (tools/blender/make_clothes.py)
+  models/retarget/        mapas de huesos (todas las animaciones valen para todos los personajes)
+  materials/world_lit.gdshader  EL material de todo el juego
+  sprites/zombies/        hojas de sprites horneadas (tools/sprite_baker)
+  fonts/                  Cinzel (OFL)
+src/
+  autoload/   Events (bus de señales), GameFeel (hitstop, pantalla completa), Net (solo / host / unirse)
+  characters/ Avatar3D, Survivor (AnimationTree piernas/tronco), zombie/ (modelo 3D + ZombiePoser), ropa (.tres)
+  player/     Player, PlayerInput (teclado o mando concreto), GamepadBindings
+  weapons/    WeaponData + un .tres por arma, WeaponCatalog, modelos (models/*.tscn)
+  zombies/    Zombie, Boss, ZombieType (.tres en types/), ZombieRenderer, ZombieNav, ZombieSpawn, hoja (layout)
+  interact/   Interactable y sus tipos: BuyDoor, WallWeapon, PerkMachine, PowerSwitch, MysteryBox, UpgradeForge,
+              Barricade, ReviveSpot
+  perks/ buffs/ (+ team/) powerups/   datos de bebidas, bufos y potenciadores
+  fx/         Gore (partículas y manchas), BulletFX, Grenade, Explosion, Telegraph, Shockwave, Lava, niebla
+  game/       Game (game.tscn: la partida), RoundDirector (rondas), GroupCamera3D, PixelView, filtro final
+  map/        GameMap, RoofHider, materiales del mapa; town/town.tscn = el pueblo
+  ui/         menú, HUD, panel por jugador, tarjetas de bufo, tema estilo Diablo 2
+tools/        blender/ (ropa), sprite_baker/ (hornear sprites), capture/ (capturas para revisar el aspecto)
+tests/        smoke_test, net_test (host + cliente), perf_test
+```
+
+## Convenciones de código
+
+- `snake_case` para archivos, variables y funciones. `PascalCase` para nodos y `class_name`.
+- Tipado estático siempre. `class_name` en scripts reutilizables.
+- Valores ajustables con `@export` (agrupados con `@export_group`) y un comentario `##` que explique qué hacen.
+- Comunicación entre sistemas con **señales**; lo global por `Events`. Nada de rutas `/root/...`: `@export var x: Node`,
+  `%UniqueName` o `Game.current` (la partida en curso).
+
+## Red: el juego SIEMPRE es coop
+
+En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo). **Todo lo nuevo respeta esto:**
+
+1. **Quién manda**: cada jugador manda sobre su `Player` (authority = su peer). El **host** manda sobre zombis,
+   rondas, puertas, caja, barricadas, potenciadores.
+2. **Coop local**: un peer puede tener varios jugadores (mando: START para unirse). Nodo "peer_índice" ("1_0", "1_1").
+   Cada uno lee su `PlayerInput` (teclado+ratón o un mando concreto). La cámara (`GroupCamera3D`) encuadra a todos los
+   del ordenador y no deja que se separen más de la pantalla (`leash`).
+3. **Zombis**: solo el host simula. Los crea `RoundDirector._spawn_zombie` (RPC a todos, mismo nombre "Z<id>") y su
+   estado viaja **en bloque** en `_sync_zombies` (todos en un mensaje, 10 por segundo). No uses un
+   MultiplayerSynchronizer por zombi.
+4. **Daño**: lo calcula quien dispara (balas al instante, raycast) y llama a `Zombie.request_hit()`, que lo reenvía al
+   host si hace falta. El daño a jugadores lo manda el host con `Player.take_damage.rpc_id(dueño)`. Puntos:
+   `Player.add_points.rpc_id(dueño)`.
+5. **Compras**: el jugador paga en su ordenador (`Interactable.interact`) y pide al host el cambio del mundo
+   (`ask_host`); el host lo avisa a todos con una RPC `call_local`.
+6. **Estado continuo** del jugador → su nodo `Sync`. **Momentos** (disparos, efectos) → RPC (`Player._fire_fx`).
+   Animación del jugador en `net_anim` ("piernas|tronco|contador|cuerpo entero|velocidades").
+7. Lo local de cada jugador (bufos, bebidas, munición, HUD) vive en su ordenador. Los bufos de grupo los vota todo el
+   mundo y los aplica cada uno (`RoundDirector.team_buffs`).
+
+## El juego
+
+- **Capas de física**: 1 world, 2 player, 3 enemies, 4 lava, 5 pickups, 8 interactables.
+- **Look**: el mundo se pinta a 960x540 (`PixelView`) y se amplía sin suavizado; HUD a resolución normal.
+  Un solo material (`world_lit.gdshader`): color, textura sin suavizar, luz por bandas (`light_bands`), ruido en
+  coordenadas del mundo (paredes y suelos sin texturas), desgaste por colores de vértice (R mugre, G sangre,
+  B cuadros), emisión y recorte de lo que tapa al jugador. Filtro final `pixel_post_material.tres`.
+  Ambiente de noche: luna fría, luz cálida alrededor de cada jugador (radio de luz de Diablo), farolas, bidones con
+  fuego, niebla en capas (`GroundFog`).
+- **Cámara**: ortográfica isométrica (45°, 30°). `zoom_default` = 16.875 m = 32 píxeles por metro, el tamaño al que
+  se hornean los sprites. **Si cambias el ángulo, vuelve a hornear.**
+- **Personajes**: `Survivor` (Avatar3D con la Universal Animation Library retargeteada + AnimationTree que separa
+  piernas y tronco: corre en una dirección y dispara en otra). Cuatro looks (`survivor_1..4.tscn`). Las armas se
+  pegan a `GripR` (cañón hacia +Z del modelo).
+- **Zombis = sprites horneados**: `tools/sprite_baker` renderiza los modelos 3D (`zombie_a/b/c.tscn`, ropa de Blender +
+  `ZombiePoser`, que encorva y levanta los brazos sobre cualquier animación) en 8 direcciones con las animaciones de
+  `src/zombies/zombie_layout.tres`. Rehornear si cambias modelos, ropa o el layout:
+  `xvfb-run godot --path . --rendering-driver opengl3 res://tools/sprite_baker/sprite_baker.tscn`
+- **Ropa**: `tools/blender/make_clothes.py` (Blender como módulo de Python `bpy`) saca prendas del cuerpo base con sus
+  mismos pesos, las infla, las rompe y pinta mugre/sangre/cuadros en los vértices. El color de la tela va en el
+  material (.tres), no en el modelo.
+- **Mapa**: `src/map/town/town.tscn` (lo generó un script la primera vez; ahora se edita a mano en Godot). Zonas en
+  anillo separadas por escombros comprables (`BuyDoor.opens_zones`). Los `ZombieSpawn` solo se usan con su zona
+  abierta; con `barricade` el zombi sale fuera de la ventana y arranca las tablas. Los zombis caminan por una rejilla
+  (`ZombieNav`, AStarGrid2D) hecha mirando la colisión del mapa: lo que bloquea es la capa 1 a la altura del pecho.
+- **Rondas** (`RoundDirector`): número y vida de zombis por ronda, % que corren y esprintan (sube con las rondas),
+  élite en las 5, 15, 25..., jefe en las 10, 20... Al acabar cada ronda, 3 bufos a elegir por jugador; cada 5, votación
+  de un bufo de grupo.
+
+## Rendimiento (cientos de zombis)
+
+- Zombis **sin física de movimiento**: se deslizan por la rejilla de `ZombieNav`; la separación entre ellos la calcula
+  el director con una rejilla espacial (un tercio por frame). Piensan cada `think_interval` (0,1 s; lejos, 0,3 s).
+  Siguen siendo cuerpos (capa 3) para las balas y para bloquear al jugador.
+- Dibujo: `ZombieRenderer` (un MultiMesh por hoja + sombras), `Gore` (3 MultiMesh), `BulletFX` (una malla).
+- Decoración estática dentro de un `StaticBatcher` (`Walls/Visual`, `Ground/Tiles`, `Nature`): el material va en la
+  malla, no en `material_override` (si no, no se agrupa).
+- Pocas luces: el renderer Compatibility repite el dibujo por luz. Máximo 8 por objeto.
+- Medir: `godot --headless --path . --fixed-fps 60 res://tests/perf_test.tscn -- --zombies=150` (frame real).
+  Referencia en el contenedor de desarrollo: 150 zombis ≈ 3,4 ms, 300 ≈ 6,5 ms.
+
+## Verificar antes de hacer commit
+
+```bash
+godot --headless --path . --import
+godot --headless --path . res://tests/smoke_test.tscn      # "SMOKE OK"
+godot --headless --path . res://tests/net_test.tscn -- --role=host --port=7795 &
+godot --headless --path . res://tests/net_test.tscn -- --role=client --port=7795   # "NET CLIENT OK" y "NET HOST OK"
+```
+
+Capturas para revisar el aspecto: `xvfb-run godot --path . --rendering-driver opengl3 --resolution 960x540
+res://tools/capture/capture.tscn -- --out=/ruta/foto.png --zombies=40`
+
+## Git
+
+- Commits pequeños y descriptivos, en español. Commitea los `.uid`. No commitees `.godot/`.
+
+## Trabajo entre IAs
+
+- Antes de empezar, lee `docs/BACKLOG.md` y marca en qué estás (`[~]` + tu nombre). Al terminar, `[x]` y apunta lo
+  pendiente.

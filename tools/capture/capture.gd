@@ -23,13 +23,17 @@ func _ready() -> void:
 	game.director._timer = 0.1
 	await get_tree().create_timer(0.5).timeout
 	for i in int(args.zombies):
-		var angle := randf() * TAU
-		var p := player.global_position + Vector3(cos(angle), 0, sin(angle)) * randf_range(4.0, 11.0)
+		var ring := args.has("ring")
+		var angle := (TAU * i / int(args.zombies)) if ring else randf() * TAU
+		var p := player.global_position + Vector3(cos(angle), 0, sin(angle)) * (5.0 if ring else randf_range(4.0, 11.0))
 		game.director._spawn_zombie(9000 + i, randi() % 3, p, 99999.0, randf_range(1.0, 3.5), NodePath())
-	if int(args.zombies) > 0:
+	for z in game.director.alive_zombies():
+		z.rise = 0.0
+		z.state = Zombie.State.CHASE
+	if int(args.zombies) > 0 and not args.has("ring"):
 		game.director._spawn_zombie(8999, 3, player.global_position + Vector3(6, 0, -6), 99999.0, 2.0, NodePath())
 	await get_tree().create_timer(float(args.wait)).timeout
-	for i in 6:
+	for i in (0 if args.has("ring") else 6):
 		player.aim_dir = Vector3(-1, 0, -0.3).normalized()
 		player._fire_cooldown = 0.0
 		player._shoot(player.current_weapon())
