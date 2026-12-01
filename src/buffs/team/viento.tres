@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"viento"
+display_name = "Viento a Favor"
+description = "+10 % de velocidad y esquivas más frecuentes."
+team = true
+stats = {"move_speed": 0.1, "dash_cooldown": 0.2}

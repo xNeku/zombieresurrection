@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/shockwave.gd" id="1_shockwave"]
+
+[sub_resource type="Shader" id="Shader_1"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+// Anillo de la onda expansiva.
+void fragment() {
+	float r = length(UV - 0.5) * 2.0;
+	float ring = smoothstep(0.78, 0.95, r) * (1.0 - smoothstep(0.95, 1.0, r));
+	ALBEDO = vec3(1.0, 0.45, 0.15) * ring * 1.5;
+}
+"
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+shader = SubResource("Shader_1")
+
+[node name="Shockwave" type="Node3D"]
+script = ExtResource("1_shockwave")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_2")
+material_override = SubResource("ShaderMaterial_3")

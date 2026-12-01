@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/world_lit.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(0.5, 0.36, 0.08, 1)
+shader_parameter/noise_amount = 0.55
+shader_parameter/noise_scale = 1.2
+shader_parameter/noise_color = Color(0.25, 0.12, 0.06, 1)

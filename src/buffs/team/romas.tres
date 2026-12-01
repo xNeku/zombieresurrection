@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"romas"
+display_name = "Mandíbulas Romas"
+description = "Los zombis hacen un 15 % menos de daño."
+team = true
+stats = {"zombie_damage": -0.15}

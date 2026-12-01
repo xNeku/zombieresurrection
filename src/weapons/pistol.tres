@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/weapons/models/pistol.tscn" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pistol"
+display_name = "Pistola .45"
+model = ExtResource("2_ext")
+hold = 0
+fire_mode = 0
+damage = 45.0
+pellets = 1
+spread_degrees = 2.5
+rounds_per_minute = 380.0
+max_range = 26.0
+pierce = 0
+knockback = 0.3
+kick = 0.05
+mag_size = 8
+reserve = 80
+reload_time = 1.5
+wall_cost = 0
+box_weight = 0
+upgraded_name = "Cañón del Diablo"

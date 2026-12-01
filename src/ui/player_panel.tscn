@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/player_panel.gd" id="1_player_pan"]
+[ext_resource type="PackedScene" path="res://src/ui/buff_card.tscn" id="2_buff_card"]
+[ext_resource type="Shader" path="res://src/ui/health_orb.gdshader" id="3_health_orb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = ExtResource("3_health_orb")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
+shader = ExtResource("3_health_orb")
+shader_parameter/liquid_color = Color(0.12, 0.25, 0.75, 1)
+shader_parameter/liquid_dark = Color(0.03, 0.06, 0.25, 1)
+
+[node name="PlayerPanel" type="PanelContainer"]
+size_flags_horizontal = 6
+size_flags_vertical = 8
+mouse_filter = 2
+script = ExtResource("1_player_pan")
+card_scene = ExtResource("2_buff_card")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Offer" type="HBoxContainer" parent="VBox"]
+unique_name_in_owner = true
+visible = false
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="Prompt" type="RichTextLabel" parent="VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+mouse_filter = 2
+
+[node name="PromptBar" type="ProgressBar" parent="VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 6)
+max_value = 1
+show_percentage = false
+
+[node name="Downed" type="Label" parent="VBox"]
+unique_name_in_owner = true
+visible = false
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.85, 0.12, 0.08, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Row" type="HBoxContainer" parent="VBox"]
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="HealthOrb" type="ColorRect" parent="VBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 68)
+size_flags_vertical = 4
+mouse_filter = 2
+material = SubResource("ShaderMaterial_1")
+
+[node name="Info" type="VBoxContainer" parent="VBox/Row"]
+custom_minimum_size = Vector2(170, 0)
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Top" type="HBoxContainer" parent="VBox/Row/Info"]
+
+[node name="PlayerName" type="Label" parent="VBox/Row/Info/Top"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="Points" type="Label" parent="VBox/Row/Info/Top"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.95, 0.8, 0.35, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Weapon" type="Label" parent="VBox/Row/Info"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 13
+
+[node name="Ammo" type="Label" parent="VBox/Row/Info"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.86, 0.75, 1)
+
+[node name="Extras" type="Label" parent="VBox/Row/Info"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.6, 0.55, 0.45, 1)
+
+[node name="Perks" type="HBoxContainer" parent="VBox/Row/Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+theme_override_constants/separation = 6
+
+[node name="StaminaOrb" type="ColorRect" parent="VBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 8
+mouse_filter = 2
+material = SubResource("ShaderMaterial_2")

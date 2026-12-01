@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ZombieType" format=3]
+
+[ext_resource type="Script" path="res://src/zombies/zombie_type.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/zombies/zombie_layout.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"coloso"
+layout = ExtResource("2_ext")
+display_name = "El Coloso"
+scale = 2.6
+health_multiplier = 45.0
+health_per_player = 400.0
+walk_speed = Vector2(1.9, 2.2)
+run_speed = Vector2(1.9, 2.2)
+sprint_speed = Vector2(1.9, 2.2)
+radius = 0.45
+damage = 70.0
+attack_range = 1.3
+attack_time = 1.4
+points_kill = 2000
+elite = true
+ability_cooldown = Vector2(4, 7)

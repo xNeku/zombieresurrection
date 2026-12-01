@@ -23,12 +23,28 @@ uniform vec4 pattern_color : source_color = vec4(0.1, 0.08, 0.06, 0.0);
 // Brillo propio (ojos de zombi, lava, runas): se suma sin luz.
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 0.0;
+// Manchas en coordenadas del mundo (suelos y paredes sin textura): mezcla hacia `noise_color`.
+uniform float noise_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float noise_scale = 0.6;
+uniform vec4 noise_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 // Recortar este material cuando tapa al jugador (terreno y montañas).
 uniform bool occlusion_cutout = false;
 // Radio (m) del recorte alrededor del jugador, visto desde la cámara.
 uniform float occlusion_radius = 4.5;
 
 varying vec3 world_position;
+
+float hash3(vec3 p) {
+	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+
+float value_noise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+			mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -50,6 +66,11 @@ void fragment() {
 	vec4 c = texture(albedo_texture, UV) * albedo_color;
 	if (use_vertex_color) {
 		c *= COLOR;
+	}
+	if (noise_amount > 0.0) {
+		vec3 q = world_position * noise_scale;
+		float n = value_noise(q) * 0.6 + value_noise(q * 3.1) * 0.3 + hash3(floor(q * 12.0)) * 0.1;
+		c.rgb = mix(c.rgb, noise_color.rgb, smoothstep(0.35, 0.8, n) * noise_amount);
 	}
 	if (use_wear_mask) {
 		c.rgb = mix(c.rgb, pattern_color.rgb, COLOR.b * pattern_color.a);

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/interact/power_switch.gd" id="1_power_swit"]
+[ext_resource type="Material" path="res://src/map/materials/rust.tres" id="2_rust"]
+[ext_resource type="Material" path="res://src/map/materials/metal.tres" id="3_metal"]
+[ext_resource type="Material" path="res://src/map/materials/cloth_red.tres" id="4_cloth_red"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1.6, 2, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.8, 1.1, 0.3)
+material = ExtResource("2_rust")
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.08, 0.6, 0.08)
+material = ExtResource("3_metal")
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.3, 0.08, 0.08)
+material = ExtResource("4_cloth_red")
+
+[sub_resource type="Animation" id="Animation_5"]
+resource_name = "pull"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Lever:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.7, 0, 0), Vector3(2.4, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6"]
+_data = {
+&"pull": SubResource("Animation_5")
+}
+
+[node name="PowerSwitch" type="Area3D" node_paths=PackedStringArray("animation_player")]
+script = ExtResource("1_power_swit")
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+prompt = "Dar la corriente"
+animation_player = NodePath("AnimationPlayer")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.8)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Lever" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766, 0.6428, 0, -0.6428, 0.766, 0, 1.4, 0.2)
+
+[node name="Arm" type="MeshInstance3D" parent="Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Grip" type="MeshInstance3D" parent="Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_4")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_6")
+}

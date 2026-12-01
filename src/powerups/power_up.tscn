@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/powerups/power_up.gd" id="1_power_up"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="2_Cinzel"]
+
+[node name="PowerUp" type="Node3D"]
+script = ExtResource("1_power_up")
+
+[node name="Glyph" type="Label3D" parent="."]
+billboard = 1
+pixel_size = 0.008
+font = ExtResource("2_Cinzel")
+font_size = 96
+outline_size = 18
+outline_modulate = Color(0.1, 0.02, 0, 1)
+text = "M"
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_energy = 2.2
+omni_range = 3.5

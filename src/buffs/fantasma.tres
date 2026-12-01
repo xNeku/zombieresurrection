@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fantasma"
+display_name = "Paso Fantasma"
+description = "+1 esquiva acumulada."
+rarity = 1
+max_stacks = 3
+stats = {"dash_charges": 1.0}

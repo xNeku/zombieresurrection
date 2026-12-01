@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tercera"
+display_name = "Tercera Mano"
+description = "Llevas un arma más."
+cost = 4000
+color = Color(0.15, 0.55, 0.3, 1)
+glyph = "3"
+needs_power = true
+stats = {"weapon_slots": 1.0}

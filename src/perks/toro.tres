@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"toro"
+display_name = "Sangre de Toro"
+description = "Aguantas muchos más golpes (+150 de vida)."
+cost = 2500
+color = Color(0.75, 0.08, 0.05, 1)
+glyph = "T"
+needs_power = true
+stats = {"max_health": 150.0}

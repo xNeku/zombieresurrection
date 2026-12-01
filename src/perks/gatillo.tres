@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gatillo"
+display_name = "Doble Gatillo"
+description = "Disparas un tercio más rápido y haces más daño."
+cost = 2000
+color = Color(0.95, 0.6, 0.1, 1)
+glyph = "G"
+needs_power = true
+stats = {"fire_rate": 0.33, "damage": 0.25}

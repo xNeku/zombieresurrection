@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mano"
+display_name = "Mano Rápida"
+description = "Recargas el doble de rápido."
+cost = 3000
+color = Color(0.25, 0.7, 0.2, 1)
+glyph = "M"
+needs_power = true
+stats = {"reload_speed": 1.0}

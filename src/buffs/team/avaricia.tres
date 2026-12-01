@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"avaricia"
+display_name = "Avaricia del Grupo"
+description = "+25 % de puntos para todos."
+team = true
+stats = {"points": 0.25}

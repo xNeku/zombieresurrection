@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gato"
+display_name = "Salto de Gato"
+description = "Saltas más alto y te mueves un poco más rápido."
+rarity = 1
+max_stacks = 2
+stats = {"jump": 0.25, "move_speed": 0.04}

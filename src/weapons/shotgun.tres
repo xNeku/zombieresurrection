@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/weapons/models/shotgun.tscn" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shotgun"
+display_name = "Escopeta de corredera"
+model = ExtResource("2_ext")
+hold = 1
+fire_mode = 0
+damage = 55.0
+pellets = 8
+spread_degrees = 9.0
+rounds_per_minute = 75.0
+max_range = 14.0
+pierce = 0
+knockback = 1.0
+kick = 0.2
+mag_size = 6
+reserve = 48
+reload_time = 2.6
+wall_cost = 500
+box_weight = 1.0
+upgraded_name = "Boca del Infierno"

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/grenade.gd" id="1_grenade"]
+[ext_resource type="Material" path="res://src/map/materials/gun_metal.tres" id="2_gun_metal"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 0.08
+height = 0.16
+radial_segments = 6
+rings = 3
+
+[node name="Grenade" type="Node3D"]
+script = ExtResource("1_grenade")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_1")
+material_override = ExtResource("2_gun_metal")
+
+[node name="Blink" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.2, 0.1, 1)
+light_energy = 0.8
+omni_range = 1.5

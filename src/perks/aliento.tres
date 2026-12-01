@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"aliento"
+display_name = "Segundo Aliento"
+description = "Levantas a los demás al doble de rápido. Si caes, te levantas solo una vez."
+cost = 1500
+color = Color(0.3, 0.5, 0.95, 1)
+glyph = "A"
+needs_power = false
+stats = {"revive_speed": 1.0, "self_revives": 1.0}

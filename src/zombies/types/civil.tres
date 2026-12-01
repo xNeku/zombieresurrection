@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ZombieType" format=3]
+
+[ext_resource type="Script" path="res://src/zombies/zombie_type.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/zombies/zombie_layout.tres" id="2_ext"]
+[ext_resource type="Texture2D" path="res://assets/sprites/zombies/zombie_a.png" id="3_ext"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"civil"
+layout = ExtResource("2_ext")
+sheet = ExtResource("3_ext")
+display_name = "Vecino"

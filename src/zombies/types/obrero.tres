@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ZombieType" format=3]
+
+[ext_resource type="Script" path="res://src/zombies/zombie_type.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/zombies/zombie_layout.tres" id="2_ext"]
+[ext_resource type="Texture2D" path="res://assets/sprites/zombies/zombie_c.png" id="3_ext"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"obrero"
+layout = ExtResource("2_ext")
+sheet = ExtResource("3_ext")
+display_name = "Obrero"
+health_multiplier = 0.9
+walk_speed = Vector2(1.1, 1.7)
+run_speed = Vector2(3.4, 4.4)
+damage = 35.0

@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/interact/mystery_box.gd" id="1_mystery_bo"]
+[ext_resource type="Material" path="res://src/map/materials/wood.tres" id="2_wood"]
+[ext_resource type="Material" path="res://src/map/materials/rust.tres" id="3_rust"]
+[ext_resource type="Material" path="res://src/map/materials/rune_red.tres" id="4_rune_red"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(3, 1.8, 2.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.9, 0.8, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(1.9, 0.7, 0.9)
+material = ExtResource("2_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(1.95, 0.08, 0.95)
+material = ExtResource("3_rust")
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(0.5, 0.25, 0.02)
+material = ExtResource("4_rune_red")
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(1.9, 0.1, 0.9)
+material = ExtResource("2_wood")
+
+[sub_resource type="Animation" id="Animation_7"]
+resource_name = "open"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Lid:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-1.8, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_8"]
+resource_name = "close"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Lid:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-1.8, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_9"]
+_data = {
+&"open": SubResource("Animation_7"),
+&"close": SubResource("Animation_8")
+}
+
+[node name="MysteryBox" type="Area3D" node_paths=PackedStringArray("display", "animation_player")]
+script = ExtResource("1_mystery_bo")
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+display = NodePath("Display")
+animation_player = NodePath("AnimationPlayer")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Chest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Trim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Rune" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.46)
+mesh = SubResource("BoxMesh_5")
+
+[node name="Lid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -0.45)
+
+[node name="Top" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.45)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Display" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 1.5, 0, 0, 0, 0.6, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+light_color = Color(0.9, 0.3, 0.1, 1)
+light_energy = 1.5
+omni_range = 4.5
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_9")
+}

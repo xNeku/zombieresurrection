@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/zombies/boss.gd" id="1_boss"]
+[ext_resource type="PackedScene" path="res://src/fx/boss_lava.tscn" id="2_boss_lava"]
+[ext_resource type="PackedScene" path="res://src/characters/zombie/zombie_b.tscn" id="3_zombie_b"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 1.1
+height = 4.6
+
+[node name="Boss" type="CharacterBody3D"]
+script = ExtResource("1_boss")
+collision_layer = 4
+collision_mask = 3
+lava_scene = ExtResource("2_boss_lava")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("3_zombie_b")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0, 0)
+
+[node name="Eyes" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0.4)
+light_color = Color(1, 0.4, 0.1, 1)
+light_energy = 2
+omni_range = 5

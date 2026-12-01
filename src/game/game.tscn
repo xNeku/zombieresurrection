@@ -1,0 +1,260 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://src/fx/explosion.tscn" id="3_explosion"]
+[ext_resource type="Material" path="res://src/game/pixel_post_material.tres" id="4_pixel_post"]
+[ext_resource type="Script" path="res://src/game/pixel_view.gd" id="5_pixel_view"]
+[ext_resource type="Script" path="res://src/game/group_camera_3d.gd" id="6_group_came"]
+[ext_resource type="PackedScene" path="res://src/map/town/town.tscn" id="7_town"]
+[ext_resource type="Shader" path="res://src/fx/particle.gdshader" id="8_particle"]
+[ext_resource type="Shader" path="res://assets/materials/world_lit.gdshader" id="9_world_lit"]
+[ext_resource type="Shader" path="res://src/fx/blood_decal.gdshader" id="10_blood_deca"]
+[ext_resource type="Script" path="res://src/fx/gore.gd" id="11_gore"]
+[ext_resource type="Script" path="res://src/fx/bullet_fx.gd" id="12_bullet_fx"]
+[ext_resource type="Shader" path="res://src/fx/bullet_fx.gdshader" id="13_bullet_fx"]
+[ext_resource type="Script" path="res://src/zombies/zombie_renderer.gd" id="14_zombie_ren"]
+[ext_resource type="Shader" path="res://src/zombies/zombie_sprite.gdshader" id="15_zombie_spr"]
+[ext_resource type="Shader" path="res://src/zombies/blob_shadow.gdshader" id="16_blob_shado"]
+[ext_resource type="Script" path="res://src/fx/ground_fog.gd" id="17_ground_fog"]
+[ext_resource type="Shader" path="res://src/fx/ground_fog.gdshader" id="18_ground_fog"]
+[ext_resource type="Script" path="res://src/game/shader_warmup.gd" id="19_shader_war"]
+[ext_resource type="PackedScene" path="res://src/fx/telegraph.tscn" id="20_telegraph"]
+[ext_resource type="PackedScene" path="res://src/fx/shockwave.tscn" id="21_shockwave"]
+[ext_resource type="PackedScene" path="res://src/fx/boss_lava.tscn" id="22_boss_lava"]
+[ext_resource type="PackedScene" path="res://src/fx/grenade.tscn" id="23_grenade"]
+[ext_resource type="Script" path="res://src/zombies/zombie_type.gd" id="24_zombie_typ"]
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="25_buff_data"]
+[ext_resource type="Script" path="res://src/powerups/power_up_data.gd" id="26_power_up_d"]
+[ext_resource type="Script" path="res://src/game/round_director.gd" id="27_round_dire"]
+[ext_resource type="PackedScene" path="res://src/zombies/zombie.tscn" id="28_zombie"]
+[ext_resource type="PackedScene" path="res://src/zombies/boss.tscn" id="29_boss"]
+[ext_resource type="Resource" path="res://src/zombies/types/civil.tres" id="30_civil"]
+[ext_resource type="Resource" path="res://src/zombies/types/lenador.tres" id="31_lenador"]
+[ext_resource type="Resource" path="res://src/zombies/types/obrero.tres" id="32_obrero"]
+[ext_resource type="Resource" path="res://src/zombies/types/carnicero.tres" id="33_carnicero"]
+[ext_resource type="Resource" path="res://src/zombies/types/coloso.tres" id="34_coloso"]
+[ext_resource type="Resource" path="res://src/buffs/atraviesa.tres" id="35_atraviesa"]
+[ext_resource type="Resource" path="res://src/buffs/bebedor.tres" id="36_bebedor"]
+[ext_resource type="Resource" path="res://src/buffs/bolsillos.tres" id="37_bolsillos"]
+[ext_resource type="Resource" path="res://src/buffs/cargador.tres" id="38_cargador"]
+[ext_resource type="Resource" path="res://src/buffs/cazador.tres" id="39_cazador"]
+[ext_resource type="Resource" path="res://src/buffs/codicia.tres" id="40_codicia"]
+[ext_resource type="Resource" path="res://src/buffs/dedos.tres" id="41_dedos"]
+[ext_resource type="Resource" path="res://src/buffs/fantasma.tres" id="42_fantasma"]
+[ext_resource type="Resource" path="res://src/buffs/filo.tres" id="43_filo"]
+[ext_resource type="Resource" path="res://src/buffs/gato.tres" id="44_gato"]
+[ext_resource type="Resource" path="res://src/buffs/municion.tres" id="45_municion"]
+[ext_resource type="Resource" path="res://src/buffs/nervio.tres" id="46_nervio"]
+[ext_resource type="Resource" path="res://src/buffs/pacto.tres" id="47_pacto"]
+[ext_resource type="Resource" path="res://src/buffs/piel.tres" id="48_piel"]
+[ext_resource type="Resource" path="res://src/buffs/pulmones.tres" id="49_pulmones"]
+[ext_resource type="Resource" path="res://src/buffs/pulso.tres" id="50_pulso"]
+[ext_resource type="Resource" path="res://src/buffs/recupera.tres" id="51_recupera"]
+[ext_resource type="Resource" path="res://src/buffs/reflejos.tres" id="52_reflejos"]
+[ext_resource type="Resource" path="res://src/buffs/sed.tres" id="53_sed"]
+[ext_resource type="Resource" path="res://src/buffs/vampiro.tres" id="54_vampiro"]
+[ext_resource type="Resource" path="res://src/buffs/volatiles.tres" id="55_volatiles"]
+[ext_resource type="Resource" path="res://src/buffs/zancada.tres" id="56_zancada"]
+[ext_resource type="Resource" path="res://src/buffs/team/avaricia.tres" id="57_avaricia"]
+[ext_resource type="Resource" path="res://src/buffs/team/botin.tres" id="58_botin"]
+[ext_resource type="Resource" path="res://src/buffs/team/furia.tres" id="59_furia"]
+[ext_resource type="Resource" path="res://src/buffs/team/hermandad.tres" id="60_hermandad"]
+[ext_resource type="Resource" path="res://src/buffs/team/horda.tres" id="61_horda"]
+[ext_resource type="Resource" path="res://src/buffs/team/lenta.tres" id="62_lenta"]
+[ext_resource type="Resource" path="res://src/buffs/team/romas.tres" id="63_romas"]
+[ext_resource type="Resource" path="res://src/buffs/team/viento.tres" id="64_viento"]
+[ext_resource type="Resource" path="res://src/powerups/max_ammo.tres" id="65_max_ammo"]
+[ext_resource type="Resource" path="res://src/powerups/insta_kill.tres" id="66_insta_kill"]
+[ext_resource type="Resource" path="res://src/powerups/double_points.tres" id="67_double_poi"]
+[ext_resource type="Resource" path="res://src/powerups/nuke.tres" id="68_nuke"]
+[ext_resource type="Resource" path="res://src/powerups/carpenter.tres" id="69_carpenter"]
+[ext_resource type="Resource" path="res://src/powerups/fire_sale.tres" id="70_fire_sale"]
+[ext_resource type="PackedScene" path="res://src/powerups/power_up.tscn" id="71_power_up"]
+[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="72_hud"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.015, 0.012, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.33, 0.33, 1)
+ambient_light_energy = 1.5
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.08
+glow_hdr_threshold = 1
+fog_enabled = true
+fog_light_color = Color(0.05, 0.035, 0.045, 1)
+fog_density = 0.012
+fog_sky_affect = 0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
+shader = ExtResource("8_particle")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+shader = ExtResource("9_world_lit")
+shader_parameter/use_vertex_color = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
+shader = ExtResource("10_blood_deca")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+shader = ExtResource("13_bullet_fx")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
+shader = ExtResource("15_zombie_spr")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
+shader = ExtResource("16_blob_shado")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_8"]
+size = Vector2(110, 110)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_9"]
+render_priority = 1
+shader = ExtResource("18_ground_fog")
+shader_parameter/fog_color = Color(0.13, 0.11, 0.12, 1)
+shader_parameter/density = 0.42
+shader_parameter/scale = 0.07
+shader_parameter/wind = Vector2(0.4, 0.15)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_10"]
+render_priority = 2
+shader = ExtResource("18_ground_fog")
+shader_parameter/fog_color = Color(0.13, 0.11, 0.12, 1)
+shader_parameter/density = 0.3
+shader_parameter/scale = 0.05
+shader_parameter/wind = Vector2(0.6, 0.05)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_11"]
+render_priority = 3
+shader = ExtResource("18_ground_fog")
+shader_parameter/fog_color = Color(0.13, 0.11, 0.12, 1)
+shader_parameter/density = 0.18
+shader_parameter/scale = 0.035
+shader_parameter/wind = Vector2(0.8, -0.05)
+
+[node name="Game" type="Node"]
+script = ExtResource("1_game")
+player_scene = ExtResource("2_player")
+explosion_scene = ExtResource("3_explosion")
+
+[node name="PixelView" type="SubViewportContainer" parent="." node_paths=PackedStringArray("camera")]
+unique_name_in_owner = true
+mouse_filter = 2
+offset_right = 962
+offset_bottom = 542
+material = ExtResource("4_pixel_post")
+script = ExtResource("5_pixel_view")
+camera = NodePath("World/Camera")
+
+[node name="World" type="SubViewport" parent="PixelView"]
+unique_name_in_owner = true
+handle_input_locally = false
+audio_listener_enable_3d = true
+size = Vector2i(962, 542)
+render_target_update_mode = 4
+
+[node name="Environment" type="WorldEnvironment" parent="PixelView/World"]
+environment = SubResource("Environment_1")
+
+[node name="Moon" type="DirectionalLight3D" parent="PixelView/World"]
+transform = Transform3D(-0.5736, 0, 0.8192, 0.6455, 0.6157, 0.452, -0.5043, 0.788, -0.3531, 0, 0, 0)
+light_color = Color(0.62, 0.62, 0.85, 1)
+light_energy = 1
+shadow_enabled = true
+directional_shadow_max_distance = 45
+directional_shadow_mode = 0
+
+[node name="Camera" type="Camera3D" parent="PixelView/World"]
+unique_name_in_owner = true
+script = ExtResource("6_group_came")
+projection = 1
+size = 16.875
+near = 0.5
+far = 160
+
+[node name="Map" parent="PixelView/World" instance=ExtResource("7_town")]
+unique_name_in_owner = true
+
+[node name="Players" type="Node3D" parent="PixelView/World"]
+unique_name_in_owner = true
+
+[node name="Zombies" type="Node3D" parent="PixelView/World"]
+
+[node name="PowerUps" type="Node3D" parent="PixelView/World"]
+
+[node name="FX" type="Node3D" parent="PixelView/World"]
+unique_name_in_owner = true
+
+[node name="Gore" type="Node3D" parent="PixelView/World/FX"]
+unique_name_in_owner = true
+script = ExtResource("11_gore")
+particle_material = SubResource("ShaderMaterial_2")
+chunk_material = SubResource("ShaderMaterial_3")
+decal_material = SubResource("ShaderMaterial_4")
+
+[node name="Bullets" type="MeshInstance3D" parent="PixelView/World/FX"]
+unique_name_in_owner = true
+script = ExtResource("12_bullet_fx")
+material_override = SubResource("ShaderMaterial_5")
+
+[node name="ZombieRenderer" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("director", "camera")]
+script = ExtResource("14_zombie_ren")
+director = NodePath("../../../Director")
+camera = NodePath("../Camera")
+sprite_material = SubResource("ShaderMaterial_6")
+shadow_material = SubResource("ShaderMaterial_7")
+
+[node name="GroundFog" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("camera")]
+script = ExtResource("17_ground_fog")
+camera = NodePath("../Camera")
+
+[node name="Layer1" type="MeshInstance3D" parent="PixelView/World/GroundFog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_8")
+material_override = SubResource("ShaderMaterial_9")
+
+[node name="Layer2" type="MeshInstance3D" parent="PixelView/World/GroundFog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_8")
+material_override = SubResource("ShaderMaterial_10")
+
+[node name="Layer3" type="MeshInstance3D" parent="PixelView/World/GroundFog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_8")
+material_override = SubResource("ShaderMaterial_11")
+
+[node name="ShaderWarmup" type="Node3D" parent="PixelView/World"]
+script = ExtResource("19_shader_war")
+scenes = Array[PackedScene]([ExtResource("3_explosion"), ExtResource("20_telegraph"), ExtResource("21_shockwave"), ExtResource("22_boss_lava"), ExtResource("23_grenade")])
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+unique_name_in_owner = true
+spawn_path = NodePath("../PixelView/World/Players")
+spawn_limit = 8
+
+[node name="Director" type="Node" parent="." node_paths=PackedStringArray("zombie_root", "power_up_root")]
+unique_name_in_owner = true
+script = ExtResource("27_round_dire")
+zombie_scene = ExtResource("28_zombie")
+boss_scene = ExtResource("29_boss")
+zombie_types = Array[ExtResource("24_zombie_typ")]([ExtResource("30_civil"), ExtResource("31_lenador"), ExtResource("32_obrero")])
+elite_type = ExtResource("33_carnicero")
+boss_type = ExtResource("34_coloso")
+buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("35_atraviesa"), ExtResource("36_bebedor"), ExtResource("37_bolsillos"), ExtResource("38_cargador"), ExtResource("39_cazador"), ExtResource("40_codicia"), ExtResource("41_dedos"), ExtResource("42_fantasma"), ExtResource("43_filo"), ExtResource("44_gato"), ExtResource("45_municion"), ExtResource("46_nervio"), ExtResource("47_pacto"), ExtResource("48_piel"), ExtResource("49_pulmones"), ExtResource("50_pulso"), ExtResource("51_recupera"), ExtResource("52_reflejos"), ExtResource("53_sed"), ExtResource("54_vampiro"), ExtResource("55_volatiles"), ExtResource("56_zancada")])
+team_buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("57_avaricia"), ExtResource("58_botin"), ExtResource("59_furia"), ExtResource("60_hermandad"), ExtResource("61_horda"), ExtResource("62_lenta"), ExtResource("63_romas"), ExtResource("64_viento")])
+power_ups = Array[ExtResource("26_power_up_d")]([ExtResource("65_max_ammo"), ExtResource("66_insta_kill"), ExtResource("67_double_poi"), ExtResource("68_nuke"), ExtResource("69_carpenter"), ExtResource("70_fire_sale")])
+power_up_scene = ExtResource("71_power_up")
+telegraph_scene = ExtResource("20_telegraph")
+shockwave_scene = ExtResource("21_shockwave")
+zombie_root = NodePath("../PixelView/World/Zombies")
+power_up_root = NodePath("../PixelView/World/PowerUps")
+
+[node name="HUD" parent="." instance=ExtResource("72_hud") node_paths=PackedStringArray("director")]
+unique_name_in_owner = true
+director = NodePath("../Director")

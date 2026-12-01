@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pacto"
+display_name = "Pacto Oscuro"
+description = "+50 % de daño, pero -25 de vida máxima."
+rarity = 2
+max_stacks = 2
+stats = {"damage": 0.5, "max_health": -25.0}

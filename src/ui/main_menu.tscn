@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_main_menu"]
+
+[sub_resource type="Shader" id="Shader_1"]
+code = "shader_type canvas_item;
+// Fondo del menú: rojo sangre oscuro en el centro que se va a negro, con grano.
+void fragment() {
+	float d = length((UV - vec2(0.5, 0.42)) * vec2(1.6, 1.0));
+	float grain = fract(sin(dot(floor(UV * vec2(480.0, 270.0)) + floor(TIME * 12.0), vec2(12.9898, 78.233))) * 43758.5453);
+	vec3 c = mix(vec3(0.16, 0.02, 0.015), vec3(0.01, 0.008, 0.008), smoothstep(0.0, 0.75, d));
+	COLOR = vec4(c + (grain - 0.5) * 0.025, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
+shader = SubResource("Shader_1")
+
+[node name="MainMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+color = Color(0.025, 0.018, 0.016, 1)
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Glow" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_2")
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260
+offset_top = -210
+offset_right = 260
+offset_bottom = 230
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center"]
+text = "ZOMBIE
+RESURRECTION"
+horizontal_alignment = 1
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 50
+theme_override_constants/line_spacing = -14
+
+[node name="Subtitle" type="Label" parent="Center"]
+text = "sobrevive · bebe · reza a la caja"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.55, 0.48, 0.38, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="Gap" type="Control" parent="Center"]
+custom_minimum_size = Vector2(0, 14)
+
+[node name="Buttons" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(280, 0)
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="Solo" type="Button" parent="Center/Buttons"]
+unique_name_in_owner = true
+text = "Jugar"
+
+[node name="Host" type="Button" parent="Center/Buttons"]
+unique_name_in_owner = true
+text = "Crear partida online"
+
+[node name="JoinRow" type="HBoxContainer" parent="Center/Buttons"]
+theme_override_constants/separation = 6
+
+[node name="Address" type="LineEdit" parent="Center/Buttons/JoinRow"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "IP del host"
+
+[node name="Join" type="Button" parent="Center/Buttons/JoinRow"]
+unique_name_in_owner = true
+text = "Unirse"
+
+[node name="Quit" type="Button" parent="Center/Buttons"]
+unique_name_in_owner = true
+text = "Salir"
+
+[node name="Error" type="Label" parent="Center"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.85, 0.2, 0.15, 1)
+
+[node name="Help" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_top = -58
+offset_bottom = -10
+grow_horizontal = 2
+grow_vertical = 0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.45, 0.4, 0.33, 1)
+theme_override_font_sizes/font_size = 10
+text = "WASD mover · ratón apuntar · clic disparar · clic dcho. apuntar fino · R recargar · E comprar/reparar · F cuchillo · G granada
+Q cambiar arma · Espacio saltar · Mayús correr · Ctrl esquivar · 1-2-3 elegir bufo · Coop local: START en un mando"

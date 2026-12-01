@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ceniza"
+display_name = "Piel de Ceniza"
+description = "Ni tus explosiones ni la lava te hacen daño."
+cost = 2000
+color = Color(0.55, 0.25, 0.75, 1)
+glyph = "C"
+needs_power = true
+stats = {"explosion_immunity": 1.0}

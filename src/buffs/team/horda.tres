@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"horda"
+display_name = "Horda Débil"
+description = "Los zombis tienen un 12 % menos de vida."
+team = true
+stats = {"zombie_health": -0.12}

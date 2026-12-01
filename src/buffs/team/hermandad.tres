@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hermandad"
+display_name = "Hermandad"
+description = "Os levantáis el doble de rápido y +25 de vida."
+team = true
+stats = {"revive_speed": 1.0, "max_health": 25.0}

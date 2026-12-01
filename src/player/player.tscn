@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/player/player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://src/characters/survivor/survivor_1.tscn" id="2_survivor_1"]
+[ext_resource type="PackedScene" path="res://src/characters/survivor/survivor_2.tscn" id="3_survivor_2"]
+[ext_resource type="PackedScene" path="res://src/characters/survivor/survivor_3.tscn" id="4_survivor_3"]
+[ext_resource type="PackedScene" path="res://src/characters/survivor/survivor_4.tscn" id="5_survivor_4"]
+[ext_resource type="Resource" path="res://src/weapons/pistol.tres" id="6_pistol"]
+[ext_resource type="Resource" path="res://src/player/gamepad_bindings.tres" id="7_gamepad_bi"]
+[ext_resource type="PackedScene" path="res://src/fx/grenade.tscn" id="8_grenade"]
+[ext_resource type="Script" path="res://src/interact/revive_spot.gd" id="9_revive_spo"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_2"]
+radius = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_3"]
+radius = 0.3
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4"]
+radius = 1.6
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:yaw")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:net_anim")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:health")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+properties/4/path = NodePath(".:health_max")
+properties/4/spawn = true
+properties/4/replication_mode = 2
+properties/5/path = NodePath(".:state")
+properties/5/spawn = true
+properties/5/replication_mode = 2
+properties/6/path = NodePath(".:points")
+properties/6/spawn = true
+properties/6/replication_mode = 2
+properties/7/path = NodePath(".:weapon_key")
+properties/7/spawn = true
+properties/7/replication_mode = 2
+properties/8/path = NodePath(".:perk_ids")
+properties/8/spawn = true
+properties/8/replication_mode = 2
+properties/9/path = NodePath(".:kills")
+properties/9/spawn = true
+properties/9/replication_mode = 2
+properties/10/path = NodePath(".:downs")
+properties/10/spawn = true
+properties/10/replication_mode = 2
+properties/11/path = NodePath(".:bleed_left")
+properties/11/spawn = false
+properties/11/replication_mode = 2
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_player")
+looks = [ExtResource("2_survivor_1"), ExtResource("3_survivor_2"), ExtResource("4_survivor_3"), ExtResource("5_survivor_4")]
+starting_weapon = ExtResource("6_pistol")
+gamepad_bindings = ExtResource("7_gamepad_bi")
+grenade_scene = ExtResource("8_grenade")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="AvatarHolder" type="Node3D" parent="."]
+
+[node name="Lantern" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+light_color = Color(1, 0.72, 0.48, 1)
+light_energy = 2.2
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="MuzzleLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.6)
+visible = false
+light_color = Color(1, 0.7, 0.3, 1)
+light_energy = 4
+omni_range = 6
+
+[node name="InteractArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 128
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="InteractArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_2")
+
+[node name="Feet" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Feet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("SphereShape3D_3")
+
+[node name="ReviveSpot" type="Area3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("9_revive_spo")
+collision_layer = 128
+collision_mask = 0
+player = NodePath("..")
+
+[node name="Shape" type="CollisionShape3D" parent="ReviveSpot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_4")
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.05
+root_path = NodePath("..")
+replication_config = SubResource("SceneReplicationConfig_5")

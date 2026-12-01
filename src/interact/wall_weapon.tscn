@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/interact/wall_weapon.gd" id="1_wall_weapo"]
+[ext_resource type="Material" path="res://src/map/materials/wood.tres" id="2_wood"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="3_Cinzel"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 2, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(1.4, 0.8, 0.06)
+material = ExtResource("2_wood")
+
+[node name="WallWeapon" type="Area3D" node_paths=PackedStringArray("display", "label")]
+script = ExtResource("1_wall_weapo")
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+prompt = "Comprar"
+display = NodePath("Board/Display")
+label = NodePath("Board/Label")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.8)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Display" type="Node3D" parent="Board"]
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, 0, 0.05, 0.08)
+
+[node name="Label" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0.05)
+pixel_size = 0.004
+font = ExtResource("3_Cinzel")
+font_size = 40
+outline_size = 8
+modulate = Color(0.85, 0.78, 0.6, 1)
+text = "Arma"

@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/interact/buy_door.gd" id="1_buy_door"]
+[ext_resource type="Material" path="res://src/map/materials/rust.tres" id="2_rust"]
+[ext_resource type="Material" path="res://src/map/materials/wood.tres" id="3_wood"]
+[ext_resource type="Material" path="res://src/map/materials/rubble.tres" id="4_rubble"]
+[ext_resource type="Material" path="res://src/map/materials/plank.tres" id="5_plank"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(8, 2.4, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(8, 3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(1.6585, 0.5137, 0.6303)
+material = ExtResource("2_rust")
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(1.7801, 0.8826, 0.6186)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(1.5088, 1.0391, 0.9133)
+material = ExtResource("4_rubble")
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(1.816, 0.6374, 0.5614)
+material = ExtResource("4_rubble")
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(2.0311, 0.3438, 0.7652)
+material = ExtResource("4_rubble")
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(0.8054, 0.9115, 0.6384)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+size = Vector3(0.9188, 0.6974, 1.1446)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+size = Vector3(2.1156, 0.8757, 0.5288)
+material = ExtResource("4_rubble")
+
+[sub_resource type="BoxMesh" id="BoxMesh_11"]
+size = Vector3(2.1971, 0.3971, 0.9938)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+size = Vector3(1.6264, 0.9197, 0.5607)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+size = Vector3(1.844, 0.6032, 0.9254)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+size = Vector3(1.6813, 0.3825, 1.0489)
+material = ExtResource("5_plank")
+
+[sub_resource type="BoxMesh" id="BoxMesh_15"]
+size = Vector3(1.5924, 0.353, 0.9535)
+material = ExtResource("4_rubble")
+
+[sub_resource type="BoxMesh" id="BoxMesh_16"]
+size = Vector3(1.7345, 0.4368, 1.0903)
+material = ExtResource("4_rubble")
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+size = Vector3(8.4, 0.25, 0.25)
+material = ExtResource("3_wood")
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+size = Vector3(7, 0.25, 0.25)
+material = ExtResource("3_wood")
+
+[sub_resource type="Animation" id="Animation_19"]
+resource_name = "open"
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Rubble:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.9),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, -2.6, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Rubble:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.9),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.1, 0.3, 1.1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_20"]
+_data = {
+&"open": SubResource("Animation_19")
+}
+
+[node name="BuyDoor" type="Area3D" node_paths=PackedStringArray("blocker", "animation_player")]
+script = ExtResource("1_buy_door")
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+prompt = "Quitar escombros"
+cost = 750
+blocker = NodePath("Blocker")
+animation_player = NodePath("AnimationPlayer")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Blocker" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Rubble" type="Node3D" parent="."]
+
+[node name="Piece0" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9836, -0.1443, -0.1083, 0.1435, 0.9895, -0.0158, 0.1094, 0, 0.994, 1.2718, 0.7413, -0.0254)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Piece1" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.8692, -0.3816, 0.3145, 0.3588, 0.9243, 0.1299, -0.3403, 0, 0.9403, 3.2128, 1.722, -0.0542)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Piece2" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.8991, -0.1812, 0.3984, 0.1657, 0.9834, 0.0734, -0.4051, 0, 0.9143, 1.9743, 0.8139, 0.1723)
+mesh = SubResource("BoxMesh_5")
+
+[node name="Piece3" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9155, -0.2593, -0.3076, 0.2458, 0.9658, -0.0826, 0.3185, 0, 0.9479, -1.6795, 0.5358, -0.1532)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Piece4" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.8591, -0.3321, -0.3894, 0.3025, 0.9432, -0.1371, 0.4129, 0, 0.9108, -0.0597, 0.2376, -0.0527)
+mesh = SubResource("BoxMesh_7")
+
+[node name="Piece5" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.8662, 0.3565, 0.3501, -0.3305, 0.9343, -0.1336, -0.3748, 0, 0.9271, 2.5358, 0.7283, 0.2747)
+mesh = SubResource("BoxMesh_8")
+
+[node name="Piece6" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9085, 0.0696, 0.412, -0.0634, 0.9976, -0.0287, -0.413, 0, 0.9107, -0.5752, 0.837, 0.0971)
+mesh = SubResource("BoxMesh_9")
+
+[node name="Piece7" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9466, 0.2052, -0.2485, -0.1985, 0.9787, 0.0521, 0.2539, 0, 0.9672, -1.656, 1.2932, 0.2464)
+mesh = SubResource("BoxMesh_10")
+
+[node name="Piece8" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.8816, -0.1167, 0.4573, 0.1036, 0.9932, 0.0537, -0.4605, 0, 0.8877, 3.2466, 0.5789, 0.0778)
+mesh = SubResource("BoxMesh_11")
+
+[node name="Piece9" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9951, -0.0853, 0.0508, 0.0852, 0.9964, 0.0043, -0.051, 0, 0.9987, -1.1002, 1.5825, 0.0589)
+mesh = SubResource("BoxMesh_12")
+
+[node name="Piece10" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9347, 0.2712, 0.2299, -0.2633, 0.9625, -0.0648, -0.2389, 0, 0.971, -3.5956, 0.3787, -0.1948)
+mesh = SubResource("BoxMesh_13")
+
+[node name="Piece11" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9833, 0.1818, 0.0027, -0.1818, 0.9833, -0.0005, -0.0028, 0, 1, -3.4172, 1.4492, 0.2153)
+mesh = SubResource("BoxMesh_14")
+
+[node name="Piece12" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.887, 0.0527, -0.4588, -0.0468, 0.9986, 0.0242, 0.4594, 0, 0.8882, -2.9104, 1.4172, 0.0069)
+mesh = SubResource("BoxMesh_15")
+
+[node name="Piece13" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.8713, 0.3799, 0.3108, -0.3578, 0.925, -0.1276, -0.336, 0, 0.9419, -1.7358, 0.2808, 0.3327)
+mesh = SubResource("BoxMesh_16")
+
+[node name="Beam" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9903, 0.1392, 0, -0.1392, 0.9903, 0, 0, 0, 1, 0, 1.5, 0.2)
+mesh = SubResource("BoxMesh_17")
+
+[node name="Beam2" type="MeshInstance3D" parent="Rubble"]
+transform = Transform3D(0.9945, -0.1045, 0, 0.1045, 0.9945, 0, 0, 0, 1, 0.3, 0.9, -0.2)
+mesh = SubResource("BoxMesh_18")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_20")
+}

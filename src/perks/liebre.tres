@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://src/perks/perk_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"liebre"
+display_name = "Pies de Liebre"
+description = "Corres más y más tiempo."
+cost = 2000
+color = Color(0.9, 0.45, 0.15, 1)
+glyph = "L"
+needs_power = true
+stats = {"move_speed": 0.12, "sprint_speed": 0.2, "stamina": 1.0}

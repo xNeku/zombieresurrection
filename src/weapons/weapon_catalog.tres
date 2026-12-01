@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_catalog.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="2_wd"]
+[ext_resource type="Resource" path="res://src/weapons/pistol.tres" id="3_w"]
+[ext_resource type="Resource" path="res://src/weapons/revolver.tres" id="4_w"]
+[ext_resource type="Resource" path="res://src/weapons/shotgun.tres" id="5_w"]
+[ext_resource type="Resource" path="res://src/weapons/sawed_off.tres" id="6_w"]
+[ext_resource type="Resource" path="res://src/weapons/smg.tres" id="7_w"]
+[ext_resource type="Resource" path="res://src/weapons/carbine.tres" id="8_w"]
+[ext_resource type="Resource" path="res://src/weapons/rifle.tres" id="9_w"]
+[ext_resource type="Resource" path="res://src/weapons/lmg.tres" id="10_w"]
+[ext_resource type="Resource" path="res://src/weapons/launcher.tres" id="11_w"]
+[ext_resource type="Resource" path="res://src/weapons/hellray.tres" id="12_w"]
+[ext_resource type="Shader" path="res://assets/materials/world_lit.gdshader" id="99_sh"]
+
+[sub_resource type="ShaderMaterial" id="Upgraded"]
+render_priority = 1
+shader = ExtResource("99_sh")
+shader_parameter/albedo_color = Color(0.45, 0.04, 0.02, 1)
+shader_parameter/emission_color = Color(1, 0.2, 0.05, 1)
+shader_parameter/emission_energy = 0.6
+
+[resource]
+script = ExtResource("1_script")
+weapons = Array[ExtResource("2_wd")]([ExtResource("3_w"), ExtResource("4_w"), ExtResource("5_w"), ExtResource("6_w"), ExtResource("7_w"), ExtResource("8_w"), ExtResource("9_w"), ExtResource("10_w"), ExtResource("11_w"), ExtResource("12_w")])
+upgraded_material = SubResource("Upgraded")

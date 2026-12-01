@@ -11,7 +11,7 @@ extends SubViewportContainer
 ## de pantalla, aspecto limpio); 2 = 480x270 (muy pixelado). Se redondea para que cada píxel del mundo ocupe un
 ## número entero de píxeles de pantalla.
 @export_range(0.5, 6.0, 0.5) var pixel_scale := 1.0
-@export var camera: FollowCamera3D
+@export var camera: GroupCamera3D
 
 @onready var world: SubViewport = $World
 

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/weapons/models/carbine.tscn" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"carbine"
+display_name = "Carabina"
+model = ExtResource("2_ext")
+hold = 1
+fire_mode = 2
+damage = 70.0
+pellets = 1
+spread_degrees = 2.0
+rounds_per_minute = 600.0
+max_range = 30.0
+pierce = 1
+knockback = 0.4
+kick = 0.06
+mag_size = 24
+reserve = 144
+reload_time = 2.2
+wall_cost = 1200
+box_weight = 0.8
+upgraded_name = "Tríada"
