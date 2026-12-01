@@ -1,14 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/player_panel.gd" id="1_player_pan"]
-[ext_resource type="PackedScene" path="res://src/ui/buff_card.tscn" id="2_buff_card"]
-[ext_resource type="Shader" path="res://src/ui/health_orb.gdshader" id="3_health_orb"]
+[ext_resource type="Shader" path="res://src/ui/health_orb.gdshader" id="2_health_orb"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
-shader = ExtResource("3_health_orb")
+shader = ExtResource("2_health_orb")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
-shader = ExtResource("3_health_orb")
+shader = ExtResource("2_health_orb")
 shader_parameter/liquid_color = Color(0.12, 0.25, 0.75, 1)
 shader_parameter/liquid_dark = Color(0.03, 0.06, 0.25, 1)
 
@@ -17,17 +16,10 @@ size_flags_horizontal = 6
 size_flags_vertical = 8
 mouse_filter = 2
 script = ExtResource("1_player_pan")
-card_scene = ExtResource("2_buff_card")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 mouse_filter = 2
 theme_override_constants/separation = 4
-
-[node name="Offer" type="HBoxContainer" parent="VBox"]
-unique_name_in_owner = true
-visible = false
-alignment = 1
-theme_override_constants/separation = 6
 
 [node name="Prompt" type="RichTextLabel" parent="VBox"]
 unique_name_in_owner = true

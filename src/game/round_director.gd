@@ -19,7 +19,10 @@ const TEAM_KEYS := {"zombie_health": "Vida de los zombis (%)", "zombie_speed": "
 @export var zombie_types: Array[ZombieType] = []
 @export var elite_type: ZombieType
 @export var boss_type: ZombieType
+@export var difficulty: DifficultyData
 @export var buff_pool: Array[BuffData] = []
+## Bufos míticos: se eligen tras las rondas del jefe (10, 20...).
+@export var mythic_buff_pool: Array[BuffData] = []
 @export var team_buff_pool: Array[BuffData] = []
 @export var power_ups: Array[PowerUpData] = []
 @export var power_up_scene: PackedScene
@@ -33,9 +36,6 @@ const TEAM_KEYS := {"zombie_health": "Vida de los zombis (%)", "zombie_speed": "
 @export var first_delay := 5.0
 @export var intermission := 9.0
 @export var vote_time := 15.0
-## Segundos entre zombis en la ronda 1 (baja cada ronda).
-@export var spawn_interval := 1.7
-@export var max_alive_cap := 150
 @export var max_power_ups_per_round := 4
 @export var sync_interval := 0.1
 
@@ -98,7 +98,7 @@ func team_stat(key: String) -> float:
 
 
 func zombie_damage_scale() -> float:
-	return (1.0 + 0.04 * maxi(0, round_number - 12)) * (1.0 + team_stat("zombie_damage"))
+	return difficulty.damage_multiplier(round_number) * (1.0 + team_stat("zombie_damage"))
 
 
 # --- Bucle ----------------------------------------------------------------
@@ -147,7 +147,10 @@ var _separation_turn := 0
 
 
 func _physics_process(_delta: float) -> void:
-	if not multiplayer.is_server() or _alive.is_empty():
+	if not multiplayer.is_server():
+		return
+	_update_trails()
+	if _alive.is_empty():
 		return
 	var grid := {}
 	for zombie in _alive:
@@ -185,20 +188,61 @@ func _physics_process(_delta: float) -> void:
 		zombie.push = push * 5.0
 
 
+# --- Rastro de los jugadores (para que los zombis hagan "trenes") --------
+## Cada jugador deja migas cada metro; un zombi que no le ve va a la miga más reciente que sí ve y sigue el rastro.
+
+const CRUMB_SPACING := 1.0
+const MAX_CRUMBS := 40
+var _trails := {}
+
+
+func _update_trails() -> void:
+	for player in players():
+		if not player.is_alive():
+			continue
+		var trail: PackedVector3Array = _trails.get(player, PackedVector3Array())
+		var p := player.global_position
+		if trail.is_empty() or trail[trail.size() - 1].distance_to(p) > CRUMB_SPACING:
+			trail.append(Vector3(p.x, 0.0, p.z))
+			if trail.size() > MAX_CRUMBS:
+				trail.remove_at(0)
+			_trails[player] = trail
+
+
+func trail(player: Player) -> PackedVector3Array:
+	return _trails.get(player, PackedVector3Array())
+
+
+## Índice de la miga más reciente del rastro que se ve desde `from` (o -1).
+func visible_crumb(player: Player, from: Vector3) -> int:
+	var crumbs := trail(player)
+	var i := crumbs.size() - 1
+	var checks := 0
+	while i >= 0 and checks < 10:
+		if nav.clear_line(from, crumbs[i]):
+			return i
+		i -= 3
+		checks += 1
+	return -1
+
+
+## Host: un zombi perdido lejos vuelve a la cola para salir más cerca.
+func recycle(zombie: Zombie) -> bool:
+	if phase != Phase.ACTIVE:
+		return false
+	_to_spawn += 1
+	zombie.vanish.rpc()
+	return true
+
+
 # --- Rondas ---------------------------------------------------------------
 
 func round_health(r: int) -> float:
-	if r <= 9:
-		return 150.0 + 100.0 * (r - 1)
-	return 950.0 * pow(1.1, r - 9)
+	return difficulty.health(r)
 
 
 func _zombie_count(r: int) -> int:
-	var n := 6.0 + 2.4 * r + 0.16 * r * r
-	n *= 1.0 + 0.6 * (players().size() - 1)
-	if r % 10 == 0:
-		n *= 0.5
-	return roundi(n)
+	return difficulty.count(r, players().size())
 
 
 func _begin_round() -> void:
@@ -235,6 +279,11 @@ func _round_started(r: int) -> void:
 func _end_round() -> void:
 	phase = Phase.INTERMISSION
 	_timer = intermission
+	var bonus := difficulty.bonus(round_number)
+	if bonus > 0:
+		for player in players():
+			player.add_points.rpc_id(player.get_multiplayer_authority(), bonus)
+		_bonus_fx.rpc(bonus)
 	var team_vote := round_number % 5 == 0
 	if team_vote:
 		var picks := _pick_buffs(team_buff_pool, team_buffs, 3)
@@ -252,10 +301,17 @@ func _round_ended(r: int, team_vote: bool) -> void:
 		_offer_local_buffs()
 
 
+@rpc("authority", "call_local", "reliable")
+func _bonus_fx(bonus: int) -> void:
+	Events.announce.emit("BOTÍN DE LA RONDA  +%d" % bonus, Color(1.0, 0.85, 0.35))
+
+
 func _offer_local_buffs() -> void:
+	# tras el jefe (rondas 10, 20...), bufos míticos
+	var pool := mythic_buff_pool if round_number % 10 == 0 and not mythic_buff_pool.is_empty() else buff_pool
 	for player in players():
 		if player.is_local() and player.state != Player.State.DEAD:
-			player.offer_buffs(_pick_buffs(buff_pool, player.buffs, 3))
+			player.offer_buffs(_pick_buffs(pool, player.buffs, 3))
 
 
 func _pick_buffs(pool: Array[BuffData], owned: Array[BuffData], count: int) -> Array[BuffData]:
@@ -341,8 +397,8 @@ func _spawn_tick(delta: float) -> void:
 	if _timer > 0.0:
 		return
 	var player_count := players().size()
-	_timer = maxf(0.12, spawn_interval * pow(0.92, round_number - 1)) / (1.0 + 0.3 * (player_count - 1))
-	var max_alive := mini(max_alive_cap, 20 + 6 * player_count + 3 * round_number)
+	_timer = difficulty.interval(round_number, player_count)
+	var max_alive := difficulty.max_alive(round_number, player_count)
 	if _alive.size() >= max_alive:
 		return
 	var total := _zombie_count(round_number)
@@ -364,14 +420,12 @@ func _spawn_one(type: ZombieType) -> void:
 	var health := round_health(round_number) * type.health_multiplier * (1.0 + team_stat("zombie_health"))
 	health += type.health_per_player * round_number * players().size()
 	var speed := randf_range(type.walk_speed.x, type.walk_speed.y)
-	var run_chance := clampf((round_number - 2) * 0.11, 0.0, 0.85)
-	var sprint_chance := clampf((round_number - 9) * 0.06, 0.0, 0.6)
 	var roll := randf()
-	if roll < sprint_chance:
+	if roll < difficulty.sprint_chance(round_number):
 		speed = randf_range(type.sprint_speed.x, type.sprint_speed.y)
-	elif roll < run_chance:
+	elif roll < difficulty.run_chance(round_number):
 		speed = randf_range(type.run_speed.x, type.run_speed.y)
-	speed *= 1.0 + team_stat("zombie_speed")
+	speed *= difficulty.speed_multiplier(round_number) * (1.0 + team_stat("zombie_speed"))
 	var barricade_path := NodePath()
 	if spawn.barricade and not boss and not type.elite:
 		barricade_path = spawn.barricade.get_path()
@@ -432,7 +486,7 @@ func zombie_killed(zombie: Zombie, killer: String, flags: int, overkill: bool) -
 	if flags & Zombie.HIT_MELEE:
 		points = 130
 	if killer != "":
-		award(killer, points, true, zombie.global_position)
+		award(killer, points, true, zombie.global_position, bool(flags & Zombie.HIT_MELEE))
 	zombie.die.rpc(Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized(), gib)
 	var chance := zombie.type.drop_chance * (1.0 + team_stat("drop_chance"))
 	if zombie.type.elite:
@@ -443,13 +497,13 @@ func zombie_killed(zombie: Zombie, killer: String, flags: int, overkill: bool) -
 
 
 ## Host: da puntos a un jugador (por su nombre de nodo).
-func award(player_name: String, points: int, is_kill: bool, at: Vector3 = Vector3.ZERO) -> void:
+func award(player_name: String, points: int, is_kill: bool, at: Vector3 = Vector3.ZERO, melee: bool = false) -> void:
 	var player := Game.current.find_player(player_name)
 	if player == null:
 		return
 	if double_points > 0.0:
 		points *= 2
-	player.add_points.rpc_id(player.get_multiplayer_authority(), points, is_kill, at)
+	player.add_points.rpc_id(player.get_multiplayer_authority(), points, is_kill, at, melee)
 
 
 ## Rugido del élite: los zombis cercanos van más rápido un rato.

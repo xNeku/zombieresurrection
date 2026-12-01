@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sangre"
+display_name = "Sangre Ajena"
+description = "Cada muerte te cierra las heridas."
+rarity = 1
+max_stacks = 4
+stats = {"heal_on_kill": 4.0}

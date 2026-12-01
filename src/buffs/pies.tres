@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pies"
+display_name = "Pies Ligeros"
+description = "Nadie te alcanza... casi."
+rarity = 0
+max_stacks = 6
+stats = {"move_speed": 0.08}

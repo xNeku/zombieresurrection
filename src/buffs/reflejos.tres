@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"reflejos"
 display_name = "Reflejos"
-description = "Las esquivas se recargan un 25 % antes."
+description = "Esquivas mucho más a menudo."
 rarity = 1
 max_stacks = 3
 stats = {"dash_cooldown": 0.25}

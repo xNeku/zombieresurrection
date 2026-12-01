@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"codicia"
 display_name = "Codicia"
-description = "+15 % de puntos."
+description = "Cada zombi vale más."
 rarity = 0
 max_stacks = 5
 stats = {"points": 0.15}

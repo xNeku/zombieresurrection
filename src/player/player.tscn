@@ -14,16 +14,37 @@
 radius = 0.32
 height = 1.8
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_2"]
+[sub_resource type="QuadMesh" id="QuadMesh_2"]
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="Shader" id="Shader_3"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+// Fogonazo: estrella brillante de cara a la cámara.
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+}
+void fragment() {
+	vec2 p = UV - 0.5;
+	float r = length(p);
+	float star = max(0.0, 1.0 - r * 3.0) + max(0.0, 0.4 - abs(p.x * p.y) * 60.0) * (1.0 - r * 2.0);
+	ALBEDO = vec3(1.0, 0.7, 0.3) * star * 3.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
+shader = SubResource("Shader_3")
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_5"]
 radius = 1.8
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_3"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_6"]
 radius = 0.3
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_4"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_7"]
 radius = 1.6
 
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5"]
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_8"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
@@ -79,16 +100,23 @@ shape = SubResource("CapsuleShape3D_1")
 [node name="Lantern" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 light_color = Color(1, 0.72, 0.48, 1)
-light_energy = 2.2
-omni_range = 9
+light_energy = 2.6
+omni_range = 10
 omni_attenuation = 1.2
 
-[node name="MuzzleLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.6)
+[node name="MuzzleLight" type="OmniLight3D" parent="AvatarHolder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.8)
 visible = false
-light_color = Color(1, 0.7, 0.3, 1)
-light_energy = 4
-omni_range = 6
+light_color = Color(1, 0.65, 0.25, 1)
+light_energy = 7
+omni_range = 8
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="AvatarHolder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.85)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2")
+material_override = SubResource("ShaderMaterial_4")
 
 [node name="InteractArea" type="Area3D" parent="."]
 collision_layer = 0
@@ -97,7 +125,7 @@ monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="InteractArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("SphereShape3D_2")
+shape = SubResource("SphereShape3D_5")
 
 [node name="Feet" type="Area3D" parent="."]
 collision_layer = 0
@@ -106,7 +134,7 @@ monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="Feet"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-shape = SubResource("SphereShape3D_3")
+shape = SubResource("SphereShape3D_6")
 
 [node name="ReviveSpot" type="Area3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("9_revive_spo")
@@ -116,9 +144,9 @@ player = NodePath("..")
 
 [node name="Shape" type="CollisionShape3D" parent="ReviveSpot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("SphereShape3D_4")
+shape = SubResource("SphereShape3D_7")
 
 [node name="Sync" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.05
 root_path = NodePath("..")
-replication_config = SubResource("SceneReplicationConfig_5")
+replication_config = SubResource("SceneReplicationConfig_8")

@@ -88,6 +88,26 @@ func _ready() -> void:
 	_check(player.offer.size() == 3, "se ofrecen 3 bufos")
 	player.choose_buff(0)
 	_check(player.buffs.size() == 1 and player.offer.is_empty(), "se elige un bufo")
+	# Forja: dejas el arma, se forja y la recoges mejorada
+	var forge: UpgradeForge = null
+	for node in game.map.get_node("Interact").get_children():
+		if node is UpgradeForge:
+			forge = node
+	player.points = 20000
+	var forged_id := player.current_weapon().data.id
+	forge.interact(player)
+	_check(forge.phase == UpgradeForge.Phase.FORGING, "la Forja se pone a trabajar")
+	await _seconds(4.2)
+	_check(forge.phase == UpgradeForge.Phase.READY, "la Forja termina")
+	forge.interact(player)
+	_check(player.has_weapon(WeaponCatalog.find(String(forged_id))) and player.has_weapon(WeaponCatalog.find(String(forged_id))).upgraded, "recoges el arma forjada")
+	# bufo mítico: doble bala (más balas por disparo)
+	player.offer_buffs(game.director._pick_buffs(game.director.mythic_buff_pool, player.buffs, 3))
+	_check(player.offer.size() == 3 and player.offer[0].rarity == BuffData.Rarity.MYTHIC, "se ofrecen bufos míticos")
+	player.offer = [load("res://src/buffs/mythic/lluvia.tres")]
+	player.choose_buff(0)
+	_check(player.stat("extra_bullets") == 2.0, "Lluvia de Plomo: dos balas más")
+	_check(game.director.difficulty.bonus(5) > 0 and game.director.difficulty.bonus(4) == 0, "botín cada 5 rondas")
 	# granada
 	player.grenades = 1
 	player._throw_grenade()
@@ -100,7 +120,7 @@ func _ready() -> void:
 	_check(player.state == Player.State.DOWNED, "el jugador cae")
 	player.bleed_left = 0.01
 	await _seconds(0.3)
-	_check(player.state == Player.State.DEAD, "se desangra")
+	_check(player.state == Player.State.DEAD, "se desangra (estado %d, sangre %.2f, autorrevivir %d)" % [player.state, player.bleed_left, player._self_revives])
 	await _frames(5)
 	_check(game.director.phase == RoundDirector.Phase.GAME_OVER, "fin de partida")
 	print("SMOKE FAIL" if _failed else "SMOKE OK")

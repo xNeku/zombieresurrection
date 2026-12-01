@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://src/characters/equipment_data.gd" id="1_equip"]
+[ext_resource type="PackedScene" path="res://assets/models/survivors/tshirt_fat.glb" id="2_scene"]
+[ext_resource type="Material" path="res://src/characters/survivor/items/abuelo_shirt_mat.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_equip")
+id = &"abuelo_tshirt_fat"
+display_name = "tshirt_fat"
+slot = 4
+skinned = true
+scene = ExtResource("2_scene")
+material_override = ExtResource("3_mat")

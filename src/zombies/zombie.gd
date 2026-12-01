@@ -13,9 +13,17 @@ const HIT_BULLET := 1
 const HIT_MELEE := 2
 const HIT_EXPLOSION := 4
 const HIT_CRIT := 8
+const HIT_FIRE := 16
 
 enum State { RISING, TO_BARRICADE, TEARING, CLIMBING, CHASE, ATTACK, SPECIAL, STAGGER, DEAD }
 
+## Giro máximo (grados por segundo): no pueden darse la vuelta en seco, así se les puede "entrenar" en círculos.
+@export var turn_rate := 240.0
+## Cerca del jugador aceleran (arrancada final) para que no baste con andar hacia atrás.
+@export var lunge_distance := 3.0
+@export var lunge_multiplier := 1.3
+## Segundos lejos y sin ver a nadie antes de reaparecer más cerca (mapas grandes).
+@export var lost_time := 8.0
 ## Cada cuánto piensa (s). Lejos de los jugadores, el triple. 0 = cada frame (jefe).
 @export var think_interval := 0.1
 ## Segundos para arrancar cada tabla.
@@ -50,6 +58,15 @@ var _path_index := 0
 var _repath := 0.0
 ## Empujón de separación con los zombis de alrededor (lo calcula el director).
 var push := Vector3.ZERO
+## Segundos que le quedan ardiendo (se ve en todos; el daño lo hace el host).
+var burning := 0.0
+var _burn_dps := 0.0
+var _burn_killer := ""
+var _heading := Vector3.ZERO
+var _move_scale := 1.0
+var _crumb := -1
+var _crumb_player: Player
+var _lost := 0.0
 var _direct := true
 var _think_left := 0.0
 var _think_time := 0.0
@@ -129,6 +146,9 @@ func _apply_hit(amount: float, killer: String, dir: Vector3, knockback: float, f
 	if director.insta_kill > 0.0 and not is_elite():
 		amount = health
 	health -= amount
+	if flags & HIT_FIRE:
+		_burn_dps = maxf(_burn_dps, amount * 0.4)
+		_burn_killer = killer
 	_knock += dir * knockback * (0.3 if is_elite() else 1.0) * 3.0
 	_hit_fx.rpc(dir, flags)
 	if health <= 0.0:
@@ -144,8 +164,19 @@ func _apply_hit(amount: float, killer: String, dir: Vector3, knockback: float, f
 @rpc("authority", "call_local", "unreliable")
 func _hit_fx(dir: Vector3, flags: int) -> void:
 	flash = 1.0
+	if flags & HIT_FIRE:
+		burning = 3.0
 	var at := global_position + Vector3(0, 1.1 * type.scale, 0)
 	Game.current.gore.spray(at, dir + Vector3.UP * 0.3, 14 if flags & HIT_CRIT else 7, 0)
+
+
+## En todos: desaparece sin morir (reciclado: el director lo vuelve a sacar más cerca).
+@rpc("authority", "call_local", "reliable")
+func vanish() -> void:
+	state = State.DEAD
+	alpha = 0.0
+	director.forget(self)
+	queue_free()
 
 
 ## En todos: muere. `gib` = revienta en trozos (explosión, escopeta a bocajarro...).
@@ -176,6 +207,17 @@ func _physics_process(delta: float) -> void:
 	anim_time += delta * _anim_speed
 	if state == State.DEAD:
 		return
+	if burning > 0.0:
+		burning -= delta
+		if Engine.get_physics_frames() % 6 == zid % 6:
+			Game.current.gore.embers(global_position + Vector3(0, 0.8 * type.scale, 0), 1)
+		if multiplayer.is_server() and _burn_dps > 0.0:
+			health -= _burn_dps * delta
+			if burning <= 0.0:
+				_burn_dps = 0.0
+			if health <= 0.0:
+				director.zombie_killed(self, _burn_killer, HIT_FIRE, false)
+				return
 	if not multiplayer.is_server():
 		_follow_net(delta)
 		return
@@ -199,12 +241,30 @@ func _physics_process(delta: float) -> void:
 		var far := target == null or not is_instance_valid(target) or target.global_position.distance_squared_to(global_position) > 900.0
 		_think_left = think_interval * (3.0 if far else 1.0)
 		_move = _think(_think_time)
+		_move_scale = _move.length()
 		_think_time = 0.0
-	var move := _move
+	var move := _steer(delta)
 	var wanted := move * speed * (1.35 if _haste > 0.0 else 1.0)
 	velocity = Vector3(wanted.x + _knock.x + push.x, 0.0, wanted.z + _knock.z + push.z)
 	_knock = _knock.move_toward(Vector3.ZERO, delta * 14.0)
 	_slide(delta)
+
+
+## Gira el rumbo hacia donde quiere ir sin pasar de `turn_rate` (inercia: los trenes de zombis).
+func _steer(delta: float) -> Vector3:
+	if _move == Vector3.ZERO or think_interval <= 0.0:
+		_heading = _move
+		return _move
+	if _heading == Vector3.ZERO:
+		_heading = _move.normalized()
+	else:
+		var from := atan2(_heading.x, _heading.z)
+		var to := atan2(_move.x, _move.z)
+		var step := clampf(wrapf(to - from, -PI, PI), -deg_to_rad(turn_rate) * delta, deg_to_rad(turn_rate) * delta)
+		_heading = Vector3(sin(from + step), 0.0, cos(from + step))
+	if state in [State.CHASE, State.TO_BARRICADE]:
+		yaw = atan2(_heading.x, _heading.z)
+	return _heading * _move_scale
 
 
 ## Movimiento barato (sin move_and_slide): avanza por la rejilla de caminos del director; si choca con una celda
@@ -324,18 +384,35 @@ func _chase(delta: float) -> Vector3:
 		_enter(State.ATTACK)
 		return Vector3.ZERO
 	_set_anim(_move_anim(), _move_anim_speed())
+	var lunge := lunge_multiplier if distance < lunge_distance else 1.0
 	# camino: directo si no hay nada en medio; si no, por la rejilla del director. Se decide cada `repath_time`
 	# (no a cada frame: con cientos de zombis es lo que más cuesta)
 	_repath -= delta
 	if _repath <= 0.0:
 		_repath = repath_time * randf_range(0.8, 1.3)
 		_direct = distance < 2.5 or director.nav.clear_line(global_position, target.global_position)
-		_path = PackedVector3Array() if _direct else director.nav.find_path(global_position, target.global_position)
+		_crumb = -1 if _direct else director.visible_crumb(target, global_position)
+		_crumb_player = target
+		_path = PackedVector3Array() if _direct or _crumb >= 0 else director.nav.find_path(global_position, target.global_position)
 		_path_index = mini(1, _path.size())
 		# camino parcial (el jugador está detrás de algo cerrado): no buscar otra vez hasta dentro de un rato
-		if not _direct and (_path.is_empty() or _path[_path.size() - 1].distance_to(target.global_position) > 3.0):
+		if not _direct and _crumb < 0 and (_path.is_empty() or _path[_path.size() - 1].distance_to(target.global_position) > 3.0):
 			_repath = 3.0
-	if _direct or _path.is_empty():
+		# perdido lejos: reaparece más cerca (con mapas grandes no se quedan atascados en la otra punta)
+		_lost = _lost + repath_time if distance > 38.0 and not _direct else 0.0
+		if _lost > lost_time and not type.elite and director.recycle(self):
+			return Vector3.ZERO
+	if _direct:
+		return _toward(target.global_position) * lunge
+	if _crumb >= 0:
+		# sigue el rastro del jugador (como los demás zombis): así se forman los trenes
+		var trail := director.trail(_crumb_player)
+		_crumb = mini(_crumb, trail.size() - 1)
+		while _crumb < trail.size() - 1 and _flat_distance(trail[_crumb]) < 0.9:
+			_crumb += 1
+		if _crumb >= 0 and _crumb < trail.size():
+			return _toward(trail[_crumb])
+	if _path.is_empty():
 		return _toward(target.global_position)
 	while _path_index < _path.size() and _flat_distance(_path[_path_index]) < 0.6:
 		_path_index += 1

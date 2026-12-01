@@ -1,21 +1,23 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/characters/survivor/survivor.tscn" id="1_base"]
-[ext_resource type="Resource" path="res://src/characters/base/body_male.tres" id="2_item"]
-[ext_resource type="Resource" path="res://src/characters/base/face_male.tres" id="3_item"]
-[ext_resource type="Resource" path="res://src/characters/base/hair_parted.tres" id="4_item"]
-[ext_resource type="Resource" path="res://src/characters/base/beard.tres" id="5_item"]
-[ext_resource type="Resource" path="res://src/characters/survivor/items/survivor_1_jacket.tres" id="6_item"]
-[ext_resource type="Resource" path="res://src/characters/survivor/items/survivor_1_pants.tres" id="7_item"]
-[ext_resource type="Resource" path="res://src/characters/survivor/items/survivor_1_shoes.tres" id="8_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_body_fat.tres" id="2_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_slot8.tres" id="3_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_slot9.tres" id="4_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_tshirt_fat.tres" id="5_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_cardigan_fat.tres" id="6_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_pants_fat.tres" id="7_item"]
+[ext_resource type="Resource" path="res://src/characters/survivor/items/abuelo_shoes.tres" id="8_item"]
+[ext_resource type="Resource" path="res://src/characters/base/face_male.tres" id="90_face"]
 
-[node name="Survivor1" instance=ExtResource("1_base")]
+[node name="Abuelo" instance=ExtResource("1_base")]
 default_items = {
 6: ExtResource("2_item"),
-7: ExtResource("3_item"),
-8: ExtResource("4_item"),
-9: ExtResource("5_item"),
+8: ExtResource("3_item"),
+9: ExtResource("4_item"),
+4: ExtResource("5_item"),
 12: ExtResource("6_item"),
 10: ExtResource("7_item"),
-11: ExtResource("8_item")
+11: ExtResource("8_item"),
+7: ExtResource("90_face")
 }

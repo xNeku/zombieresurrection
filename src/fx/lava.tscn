@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/fx/lava.gd" id="1_lava"]
 [ext_resource type="Shader" path="res://src/fx/lava.gdshader" id="2_lava"]
+[ext_resource type="Script" path="res://src/fx/flicker_light.gd" id="3_flicker_li"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(3.4, 0.5, 3.4)
@@ -11,6 +12,42 @@ size = Vector2(4, 4)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
 shader = ExtResource("2_lava")
+
+[sub_resource type="Shader" id="Shader_4"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+// Ascua de la lava.
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+}
+void fragment() {
+	ALBEDO = vec3(1.0, 0.45, 0.1) * 2.5 * COLOR.a * smoothstep(0.5, 0.2, length(UV - 0.5));
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+shader = SubResource("Shader_4")
+
+[sub_resource type="Gradient" id="Gradient_6"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_7"]
+gradient = SubResource("Gradient_6")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_8"]
+emission_shape = 3
+emission_box_extents = Vector3(1.6, 0.05, 1.6)
+direction = Vector3(0, 1, 0)
+spread = 25
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+gravity = Vector3(0, 0.4, 0)
+color_ramp = SubResource("GradientTexture1D_7")
+
+[sub_resource type="QuadMesh" id="QuadMesh_9"]
+size = Vector2(0.07, 0.07)
+material = SubResource("ShaderMaterial_5")
 
 [node name="Lava" type="Area3D"]
 script = ExtResource("1_lava")
@@ -31,6 +68,17 @@ material_override = SubResource("ShaderMaterial_3")
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("3_flicker_li")
+amount = 0.2
+speed = 3
 light_color = Color(1, 0.4, 0.1, 1)
-light_energy = 1.6
-omni_range = 5.2
+light_energy = 2.4
+omni_range = 6.4
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+amount = 8
+lifetime = 1.6
+cast_shadow = 0
+visibility_aabb = AABB(-3, -0.5, -3, 6, 4, 6)
+process_material = SubResource("ParticleProcessMaterial_8")
+draw_pass_1 = SubResource("QuadMesh_9")

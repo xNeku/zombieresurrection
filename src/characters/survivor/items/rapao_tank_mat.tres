@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/world_lit.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(0.82, 0.8, 0.74, 1)
+shader_parameter/use_wear_mask = true
+shader_parameter/grime_amount = 0.5
+shader_parameter/blood_amount = 0.04

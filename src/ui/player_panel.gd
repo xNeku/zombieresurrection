@@ -1,11 +1,9 @@
 class_name PlayerPanel
 extends PanelContainer
 ## Panel de un jugador local (abajo): orbe de vida (rojo) y de aguante (azul) como en Diablo 2, arma y munición,
-## puntos, granadas, esquivas, bebidas, el aviso de compra y los 3 bufos a elegir al acabar la ronda.
+## puntos, granadas, esquivas, bebidas y el aviso de compra. (Los bufos a elegir van en el OfferPanel, a un lado.)
 
 const COLORS := [Color(0.85, 0.25, 0.2), Color(0.35, 0.6, 0.9), Color(0.45, 0.8, 0.35), Color(0.9, 0.75, 0.3)]
-
-@export var card_scene: PackedScene
 
 @onready var health_orb: ColorRect = %HealthOrb
 @onready var stamina_orb: ColorRect = %StaminaOrb
@@ -17,7 +15,6 @@ const COLORS := [Color(0.85, 0.25, 0.2), Color(0.35, 0.6, 0.9), Color(0.45, 0.8,
 @onready var perks_box: HBoxContainer = %Perks
 @onready var prompt_label: RichTextLabel = %Prompt
 @onready var prompt_bar: ProgressBar = %PromptBar
-@onready var offer_box: HBoxContainer = %Offer
 @onready var downed_label: Label = %Downed
 
 var player: Player
@@ -73,13 +70,6 @@ func _refresh() -> void:
 		glyph.add_theme_color_override(&"font_color", perk.color)
 		glyph.add_theme_font_size_override(&"font_size", 18)
 		perks_box.add_child(glyph)
-	for child in offer_box.get_children():
-		child.queue_free()
-	for i in player.offer.size():
-		var card := card_scene.instantiate() as BuffCard
-		offer_box.add_child(card)
-		card.set_buff(player.offer[i], player.key_label(StringName("buff_%d" % (i + 1))), player.buff_stacks(player.offer[i]))
-	offer_box.visible = not player.offer.is_empty()
 
 
 func _on_prompt(text: String, progress: float) -> void:

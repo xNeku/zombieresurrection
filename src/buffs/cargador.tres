@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"cargador"
-display_name = "Cargador Ampliado"
-description = "+25 % de balas por cargador."
+display_name = "Cargador Hondo"
+description = "Más balas antes de recargar."
 rarity = 0
 max_stacks = 4
-stats = {"mag_size": 0.25}
+stats = {"mag_size": 0.3}

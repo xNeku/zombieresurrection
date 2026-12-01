@@ -35,6 +35,9 @@ func _ready() -> void:
 		z.state = Zombie.State.CHASE
 	if int(args.zombies) > 0 and not args.has("ring"):
 		game.director._spawn_zombie(8999, 3, player.global_position + Vector3(6, 0, -6), 99999.0, 2.0, NodePath())
+	if args.has("offer"):
+		var pool: Array[BuffData] = game.director.mythic_buff_pool if args.offer == "mythic" else game.director.buff_pool
+		player.offer_buffs(game.director._pick_buffs(pool, player.buffs, 3))
 	await get_tree().create_timer(float(args.wait)).timeout
 	for i in (0 if args.has("ring") else 6):
 		player.aim_dir = Vector3(-1, 0, -0.3).normalized()

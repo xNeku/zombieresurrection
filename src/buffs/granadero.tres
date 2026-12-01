@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"granadero"
+display_name = "Granadero"
+description = "Más granadas y más grandes."
+rarity = 1
+max_stacks = 3
+stats = {"grenades": 1.0, "grenade_radius": 0.25}

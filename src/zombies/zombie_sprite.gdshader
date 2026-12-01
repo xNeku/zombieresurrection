@@ -47,8 +47,10 @@ void fragment() {
 	if (dither > data.z) {
 		discard;
 	}
-	ALBEDO = mix(c.rgb * tint.rgb, vec3(1.0, 0.95, 0.9), data.y);
-	EMISSION = vec3(1.0, 0.9, 0.8) * data.y * 0.8;
+	// alfa del color de instancia = 1 - ardiendo (fuego): se tiñe de naranja y brilla con parpadeo
+	float burn = 1.0 - tint.a;
+	ALBEDO = mix(mix(c.rgb * tint.rgb, vec3(1.0, 0.45, 0.1), burn * 0.45), vec3(1.0, 0.95, 0.9), data.y);
+	EMISSION = vec3(1.0, 0.9, 0.8) * data.y * 0.8 + vec3(1.0, 0.35, 0.05) * burn * (0.7 + 0.5 * sin(TIME * 23.0 + data.x));
 }
 
 void light() {

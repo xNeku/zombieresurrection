@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"fantasma"
-display_name = "Paso Fantasma"
-description = "+1 esquiva acumulada."
-rarity = 1
+display_name = "Esquiva Fantasma"
+description = "Una esquiva más en la recámara."
+rarity = 2
 max_stacks = 3
 stats = {"dash_charges": 1.0}

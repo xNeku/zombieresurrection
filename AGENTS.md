@@ -113,6 +113,12 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
   anillo separadas por escombros comprables (`BuyDoor.opens_zones`). Los `ZombieSpawn` solo se usan con su zona
   abierta; con `barricade` el zombi sale fuera de la ventana y arranca las tablas. Los zombis caminan por una rejilla
   (`ZombieNav`, AStarGrid2D) hecha mirando la colisión del mapa: lo que bloquea es la capa 1 a la altura del pecho.
+- **Bufos**: `BuffData` (rareza, estadísticas). Normales en `src/buffs/`, míticos en `src/buffs/mythic/` (tras el jefe),
+  de grupo en `src/buffs/team/`. Las claves de estadística y su texto están en `BuffData.STAT_TEXT`; una nueva necesita
+  también su efecto en `Player` (busca `stat("...")`). Se eligen en el `OfferPanel` (lado derecho, no para el juego).
+- **IA de trenes**: `RoundDirector` guarda el rastro de cada jugador (`trail`), el zombi sigue la miga más reciente que
+  ve (`visible_crumb`), gira con `turn_rate` y acelera cerca (`lunge_*`). Los perdidos lejos se reciclan (`recycle`).
+- **Dificultad**: `src/game/difficulty_normal.tres` (`DifficultyData`): cantidad, vida, velocidad, daño, ritmo, botín.
 - **Rondas** (`RoundDirector`): número y vida de zombis por ronda, % que corren y esprintan (sube con las rondas),
   élite en las 5, 15, 25..., jefe en las 10, 20... Al acabar cada ronda, 3 bufos a elegir por jugador; cada 5, votación
   de un bufo de grupo.

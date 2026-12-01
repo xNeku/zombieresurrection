@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fuego"
+display_name = "Balas de Fuego"
+description = "Que ardan."
+rarity = 4
+max_stacks = 1
+stats = {"burn": 0.25, "damage": 0.1}

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"filo"
 display_name = "Filo Oxidado"
-description = "El cuchillo hace +50 % de daño."
+description = "El cuchillo corta hueso."
 rarity = 0
 max_stacks = 4
-stats = {"melee_damage": 0.5}
+stats = {"melee_damage": 0.6}

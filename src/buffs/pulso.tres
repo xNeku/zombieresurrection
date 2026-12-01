@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"pulso"
 display_name = "Pulso Firme"
-description = "+12 % de daño."
+description = "Cada bala duele más."
 rarity = 0
 max_stacks = 0
 stats = {"damage": 0.12}

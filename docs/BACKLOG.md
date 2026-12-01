@@ -17,7 +17,21 @@ Leyenda: `[ ]` pendiente · `[~]` en curso (pon tu nombre) · `[x]` hecho
 - [x] Coop local (mandos, pantalla compartida) y online; HUD estilo Diablo 2
 - [x] Tests: humo, red (host + cliente), rendimiento (150 zombis ≈ 3,4 ms)
 
+## Hito 2: bufos, IA de trenes y personajes (hecho)
+
+- [x] Bufos al estilo bebida (22) + míticos tras el jefe (10), rarezas de Diablo 2, panel lateral con clic/teclas/cruceta
+- [x] Botín de dinero cada 5 rondas; votación de grupo con tarjetas
+- [x] Doble bala, rebote, críticos que explotan, balas de fuego, frenesí, segador, fénix, doble salto, salto en la pared
+- [x] Curva de dificultad en un recurso (`DifficultyData`)
+- [x] IA: rastro de migas (trenes), giro con inercia, arrancada final, reciclado de perdidos
+- [x] Forja con animación de martillo, recoger el arma y skin de lava animada
+- [x] Fuego (llamas y ascuas en partículas, luz que parpadea), coches y hogueras ardiendo, ascuas en la lava, fogonazo
+- [x] Temblor leve al disparar y matar, más fuerte y con microcongelado en los críticos
+- [x] Personajes nuevos: Abuelo, Rapao, Chica y Friki (cuerpos deformados en Blender, ropa y accesorios nuevos)
+
 ## Pendiente
+
+- [ ] Kit de animaciones de parkour (público) para el salto en la pared y el doble salto (ahora usan Jump_Start)
 
 - [ ] Sonido (disparos, zombis, música): no hay ningún audio todavía
 - [ ] Modelos de armas del dueño (sustituir `src/weapons/models/*.tscn`) y sus animaciones

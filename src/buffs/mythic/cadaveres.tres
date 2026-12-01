@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cadaveres"
+display_name = "Cadáveres Volátiles"
+description = "Los muertos estallan y se llevan a otros."
+rarity = 4
+max_stacks = 1
+stats = {"explode_on_kill": 0.2}

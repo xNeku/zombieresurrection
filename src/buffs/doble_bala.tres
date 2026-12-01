@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"doble_bala"
+display_name = "Doble Bala"
+description = "Dos balas por gatillo. Para qué elegir."
+rarity = 3
+max_stacks = 2
+stats = {"extra_bullets": 1.0}

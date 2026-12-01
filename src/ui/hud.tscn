@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://src/ui/player_panel.tscn" id="2_player_pan"]
+[ext_resource type="PackedScene" path="res://src/ui/offer_panel.tscn" id="3_offer_pane"]
+[ext_resource type="PackedScene" path="res://src/ui/buff_card.tscn" id="4_buff_card"]
 
 [sub_resource type="Animation" id="Animation_1"]
 resource_name = "show"
@@ -39,6 +41,8 @@ _data = {
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 panel_scene = ExtResource("2_player_pan")
+offer_scene = ExtResource("3_offer_pane")
+card_scene = ExtResource("4_buff_card")
 
 [node name="Root" type="Control" parent="."]
 mouse_filter = 2
@@ -103,32 +107,55 @@ theme_override_font_sizes/font_size = 15
 
 [node name="BossBar" type="ProgressBar" parent="Root/BossBox"]
 unique_name_in_owner = true
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 10)
 show_percentage = false
 
-[node name="VoteBox" type="PanelContainer" parent="Root"]
+[node name="VoteBox" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -230
-offset_top = 80
-offset_right = 230
-offset_bottom = 240
+offset_left = -370
+offset_top = 78
+offset_right = 370
+offset_bottom = 260
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Root/VoteBox"]
-
-[node name="Title" type="Label" parent="Root/VoteBox/VBox"]
-text = "PACTO DEL GRUPO · VOTAD (1, 2, 3 / cruceta)"
+[node name="Title" type="Label" parent="Root/VoteBox"]
+text = "PACTO DEL GRUPO · votad (clic, 1 2 3, cruceta)"
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.95, 0.75, 0.3, 1)
 
-[node name="VoteOptions" type="Label" parent="Root/VoteBox/VBox"]
+[node name="VoteCards" type="HBoxContainer" parent="Root/VoteBox"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 12
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="VoteTimer" type="Label" parent="Root/VoteBox"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 11
+
+[node name="Offers" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+anchors_preset = 6
+anchor_left = 1
+anchor_top = 0.5
+anchor_right = 1
+anchor_bottom = 0.5
+offset_left = -196
+offset_top = -170
+offset_right = -8
+offset_bottom = 170
+grow_horizontal = 0
+grow_vertical = 2
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 14
 
 [node name="Announce" type="Label" parent="Root"]
 unique_name_in_owner = true

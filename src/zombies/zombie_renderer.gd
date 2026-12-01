@@ -92,7 +92,7 @@ func _process(_delta: float) -> void:
 			buffer[o + 5] = s; buffer[o + 7] = p.y
 			buffer[o + 10] = s; buffer[o + 11] = p.z
 			var tint := zombie.type.tint
-			buffer[o + 12] = tint.r; buffer[o + 13] = tint.g; buffer[o + 14] = tint.b; buffer[o + 15] = 1.0
+			buffer[o + 12] = tint.r; buffer[o + 13] = tint.g; buffer[o + 14] = tint.b; buffer[o + 15] = 1.0 - clampf(zombie.burning, 0.0, 1.0)
 			buffer[o + 16] = (zombie.anim * layout.directions + dir) * layout.columns() + frame
 			buffer[o + 17] = zombie.flash; buffer[o + 18] = zombie.alpha; buffer[o + 19] = zombie.rise
 			n += 1

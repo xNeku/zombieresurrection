@@ -4,6 +4,8 @@ extends CanvasLayer
 ## centro y un panel por cada jugador de este ordenador abajo (orbe de vida, munición, puntos, bebidas, bufos).
 
 @export var panel_scene: PackedScene
+@export var offer_scene: PackedScene
+@export var card_scene: PackedScene
 @export var director: RoundDirector
 
 @onready var round_label: Label = %Round
@@ -16,7 +18,9 @@ extends CanvasLayer
 @onready var boss_name: Label = %BossName
 @onready var boss_bar: ProgressBar = %BossBar
 @onready var vote_box: Control = %VoteBox
-@onready var vote_options: Label = %VoteOptions
+@onready var vote_cards: HBoxContainer = %VoteCards
+@onready var vote_timer: Label = %VoteTimer
+@onready var offers: VBoxContainer = %Offers
 @onready var flash_rect: ColorRect = %Flash
 @onready var game_over: Control = %GameOver
 @onready var game_over_label: Label = %GameOverLabel
@@ -42,6 +46,15 @@ func _add_panel(player: Player) -> void:
 	panels.add_child(panel)
 	panel.set_player(player)
 	player.tree_exited.connect(panel.queue_free)
+	var offer := offer_scene.instantiate() as OfferPanel
+	offers.add_child(offer)
+	offer.set_player(player)
+	player.tree_exited.connect(offer.queue_free)
+
+
+## El ratón está encima de algo de la interfaz (una tarjeta): no se dispara.
+func pointer_over_ui() -> bool:
+	return get_viewport().gui_get_hovered_control() != null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -133,15 +146,35 @@ func _update_boss() -> void:
 		boss_bar.value = boss.health
 
 
+var _vote_shown: Array[BuffData] = []
+
+
 func _update_vote() -> void:
 	vote_box.visible = director.is_voting()
 	if not director.is_voting():
+		_vote_shown = []
 		return
+	if director.vote_options != _vote_shown:
+		_vote_shown = director.vote_options.duplicate()
+		for child in vote_cards.get_children():
+			child.queue_free()
+		for i in _vote_shown.size():
+			var card := card_scene.instantiate() as BuffCard
+			vote_cards.add_child(card)
+			card.set_buff(_vote_shown[i], str(i + 1), 0)
+			card.picked.connect(_vote_click.bind(i))
 	var tally := [0, 0, 0]
 	for index: int in director.votes.values():
 		tally[index] += 1
-	var lines := PackedStringArray()
-	for i in director.vote_options.size():
-		var buff := director.vote_options[i]
-		lines.append("[%d] %s  (%d)\n      %s" % [i + 1, buff.display_name, tally[i], buff.description])
-	vote_options.text = "\n".join(lines) + "\n\n%d s" % ceili(director.vote_left)
+	for i in vote_cards.get_child_count():
+		var card := vote_cards.get_child(i) as BuffCard
+		if card.is_node_ready():
+			card.key_label.text = "%d   ·   %d voto%s" % [i + 1, tally[i], "" if tally[i] == 1 else "s"]
+	vote_timer.text = "%d s" % ceili(director.vote_left)
+
+
+## Clic en una tarjeta de la votación: vota el jugador de teclado de este ordenador.
+func _vote_click(index: int) -> void:
+	for player in director.players():
+		if player.is_local() and player.input and player.input.is_keyboard() and not director.votes.has(String(player.name)):
+			director.cast_vote(player, index)

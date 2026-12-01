@@ -34,51 +34,62 @@
 [ext_resource type="Resource" path="res://src/zombies/types/obrero.tres" id="32_obrero"]
 [ext_resource type="Resource" path="res://src/zombies/types/carnicero.tres" id="33_carnicero"]
 [ext_resource type="Resource" path="res://src/zombies/types/coloso.tres" id="34_coloso"]
-[ext_resource type="Resource" path="res://src/buffs/atraviesa.tres" id="35_atraviesa"]
-[ext_resource type="Resource" path="res://src/buffs/bebedor.tres" id="36_bebedor"]
-[ext_resource type="Resource" path="res://src/buffs/bolsillos.tres" id="37_bolsillos"]
-[ext_resource type="Resource" path="res://src/buffs/cargador.tres" id="38_cargador"]
-[ext_resource type="Resource" path="res://src/buffs/cazador.tres" id="39_cazador"]
-[ext_resource type="Resource" path="res://src/buffs/codicia.tres" id="40_codicia"]
-[ext_resource type="Resource" path="res://src/buffs/dedos.tres" id="41_dedos"]
+[ext_resource type="Resource" path="res://src/game/difficulty_normal.tres" id="35_difficulty"]
+[ext_resource type="Resource" path="res://src/buffs/cargador.tres" id="36_cargador"]
+[ext_resource type="Resource" path="res://src/buffs/carne.tres" id="37_carne"]
+[ext_resource type="Resource" path="res://src/buffs/codicia.tres" id="38_codicia"]
+[ext_resource type="Resource" path="res://src/buffs/doble_bala.tres" id="39_doble_bala"]
+[ext_resource type="Resource" path="res://src/buffs/doble_salto.tres" id="40_doble_salt"]
+[ext_resource type="Resource" path="res://src/buffs/estomago.tres" id="41_estomago"]
 [ext_resource type="Resource" path="res://src/buffs/fantasma.tres" id="42_fantasma"]
 [ext_resource type="Resource" path="res://src/buffs/filo.tres" id="43_filo"]
-[ext_resource type="Resource" path="res://src/buffs/gato.tres" id="44_gato"]
-[ext_resource type="Resource" path="res://src/buffs/municion.tres" id="45_municion"]
-[ext_resource type="Resource" path="res://src/buffs/nervio.tres" id="46_nervio"]
-[ext_resource type="Resource" path="res://src/buffs/pacto.tres" id="47_pacto"]
-[ext_resource type="Resource" path="res://src/buffs/piel.tres" id="48_piel"]
-[ext_resource type="Resource" path="res://src/buffs/pulmones.tres" id="49_pulmones"]
-[ext_resource type="Resource" path="res://src/buffs/pulso.tres" id="50_pulso"]
-[ext_resource type="Resource" path="res://src/buffs/recupera.tres" id="51_recupera"]
-[ext_resource type="Resource" path="res://src/buffs/reflejos.tres" id="52_reflejos"]
-[ext_resource type="Resource" path="res://src/buffs/sed.tres" id="53_sed"]
-[ext_resource type="Resource" path="res://src/buffs/vampiro.tres" id="54_vampiro"]
-[ext_resource type="Resource" path="res://src/buffs/volatiles.tres" id="55_volatiles"]
-[ext_resource type="Resource" path="res://src/buffs/zancada.tres" id="56_zancada"]
-[ext_resource type="Resource" path="res://src/buffs/team/avaricia.tres" id="57_avaricia"]
-[ext_resource type="Resource" path="res://src/buffs/team/botin.tres" id="58_botin"]
-[ext_resource type="Resource" path="res://src/buffs/team/furia.tres" id="59_furia"]
-[ext_resource type="Resource" path="res://src/buffs/team/hermandad.tres" id="60_hermandad"]
-[ext_resource type="Resource" path="res://src/buffs/team/horda.tres" id="61_horda"]
-[ext_resource type="Resource" path="res://src/buffs/team/lenta.tres" id="62_lenta"]
-[ext_resource type="Resource" path="res://src/buffs/team/romas.tres" id="63_romas"]
-[ext_resource type="Resource" path="res://src/buffs/team/viento.tres" id="64_viento"]
-[ext_resource type="Resource" path="res://src/powerups/max_ammo.tres" id="65_max_ammo"]
-[ext_resource type="Resource" path="res://src/powerups/insta_kill.tres" id="66_insta_kill"]
-[ext_resource type="Resource" path="res://src/powerups/double_points.tres" id="67_double_poi"]
-[ext_resource type="Resource" path="res://src/powerups/nuke.tres" id="68_nuke"]
-[ext_resource type="Resource" path="res://src/powerups/carpenter.tres" id="69_carpenter"]
-[ext_resource type="Resource" path="res://src/powerups/fire_sale.tres" id="70_fire_sale"]
-[ext_resource type="PackedScene" path="res://src/powerups/power_up.tscn" id="71_power_up"]
-[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="72_hud"]
+[ext_resource type="Resource" path="res://src/buffs/gatillo.tres" id="44_gatillo"]
+[ext_resource type="Resource" path="res://src/buffs/granadero.tres" id="45_granadero"]
+[ext_resource type="Resource" path="res://src/buffs/halcon.tres" id="46_halcon"]
+[ext_resource type="Resource" path="res://src/buffs/maraton.tres" id="47_maraton"]
+[ext_resource type="Resource" path="res://src/buffs/mula.tres" id="48_mula"]
+[ext_resource type="Resource" path="res://src/buffs/pacto.tres" id="49_pacto"]
+[ext_resource type="Resource" path="res://src/buffs/pared.tres" id="50_pared"]
+[ext_resource type="Resource" path="res://src/buffs/pies.tres" id="51_pies"]
+[ext_resource type="Resource" path="res://src/buffs/plomo.tres" id="52_plomo"]
+[ext_resource type="Resource" path="res://src/buffs/pulso.tres" id="53_pulso"]
+[ext_resource type="Resource" path="res://src/buffs/reflejos.tres" id="54_reflejos"]
+[ext_resource type="Resource" path="res://src/buffs/sangre.tres" id="55_sangre"]
+[ext_resource type="Resource" path="res://src/buffs/soda.tres" id="56_soda"]
+[ext_resource type="Resource" path="res://src/buffs/titan.tres" id="57_titan"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/cadaveres.tres" id="58_cadaveres"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/coloso.tres" id="59_coloso"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/fenix.tres" id="60_fenix"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/frenesi.tres" id="61_frenesi"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/fuego.tres" id="62_fuego"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/lluvia.tres" id="63_lluvia"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/rebote.tres" id="64_rebote"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/segador.tres" id="65_segador"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/tormenta.tres" id="66_tormenta"]
+[ext_resource type="Resource" path="res://src/buffs/mythic/volatiles.tres" id="67_volatiles"]
+[ext_resource type="Resource" path="res://src/buffs/team/avaricia.tres" id="68_avaricia"]
+[ext_resource type="Resource" path="res://src/buffs/team/botin.tres" id="69_botin"]
+[ext_resource type="Resource" path="res://src/buffs/team/furia.tres" id="70_furia"]
+[ext_resource type="Resource" path="res://src/buffs/team/hermandad.tres" id="71_hermandad"]
+[ext_resource type="Resource" path="res://src/buffs/team/horda.tres" id="72_horda"]
+[ext_resource type="Resource" path="res://src/buffs/team/lenta.tres" id="73_lenta"]
+[ext_resource type="Resource" path="res://src/buffs/team/romas.tres" id="74_romas"]
+[ext_resource type="Resource" path="res://src/buffs/team/viento.tres" id="75_viento"]
+[ext_resource type="Resource" path="res://src/powerups/max_ammo.tres" id="76_max_ammo"]
+[ext_resource type="Resource" path="res://src/powerups/insta_kill.tres" id="77_insta_kill"]
+[ext_resource type="Resource" path="res://src/powerups/double_points.tres" id="78_double_poi"]
+[ext_resource type="Resource" path="res://src/powerups/nuke.tres" id="79_nuke"]
+[ext_resource type="Resource" path="res://src/powerups/carpenter.tres" id="80_carpenter"]
+[ext_resource type="Resource" path="res://src/powerups/fire_sale.tres" id="81_fire_sale"]
+[ext_resource type="PackedScene" path="res://src/powerups/power_up.tscn" id="82_power_up"]
+[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="83_hud"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.015, 0.012, 0.015, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.4, 0.33, 0.33, 1)
-ambient_light_energy = 1.5
+ambient_light_energy = 1.9
 tonemap_mode = 0
 glow_enabled = true
 glow_intensity = 0.7
@@ -169,6 +180,7 @@ directional_shadow_mode = 0
 
 [node name="Camera" type="Camera3D" parent="PixelView/World"]
 unique_name_in_owner = true
+physics_interpolation_mode = 2
 script = ExtResource("6_group_came")
 projection = 1
 size = 16.875
@@ -246,15 +258,17 @@ boss_scene = ExtResource("29_boss")
 zombie_types = Array[ExtResource("24_zombie_typ")]([ExtResource("30_civil"), ExtResource("31_lenador"), ExtResource("32_obrero")])
 elite_type = ExtResource("33_carnicero")
 boss_type = ExtResource("34_coloso")
-buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("35_atraviesa"), ExtResource("36_bebedor"), ExtResource("37_bolsillos"), ExtResource("38_cargador"), ExtResource("39_cazador"), ExtResource("40_codicia"), ExtResource("41_dedos"), ExtResource("42_fantasma"), ExtResource("43_filo"), ExtResource("44_gato"), ExtResource("45_municion"), ExtResource("46_nervio"), ExtResource("47_pacto"), ExtResource("48_piel"), ExtResource("49_pulmones"), ExtResource("50_pulso"), ExtResource("51_recupera"), ExtResource("52_reflejos"), ExtResource("53_sed"), ExtResource("54_vampiro"), ExtResource("55_volatiles"), ExtResource("56_zancada")])
-team_buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("57_avaricia"), ExtResource("58_botin"), ExtResource("59_furia"), ExtResource("60_hermandad"), ExtResource("61_horda"), ExtResource("62_lenta"), ExtResource("63_romas"), ExtResource("64_viento")])
-power_ups = Array[ExtResource("26_power_up_d")]([ExtResource("65_max_ammo"), ExtResource("66_insta_kill"), ExtResource("67_double_poi"), ExtResource("68_nuke"), ExtResource("69_carpenter"), ExtResource("70_fire_sale")])
-power_up_scene = ExtResource("71_power_up")
+difficulty = ExtResource("35_difficulty")
+buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("36_cargador"), ExtResource("37_carne"), ExtResource("38_codicia"), ExtResource("39_doble_bala"), ExtResource("40_doble_salt"), ExtResource("41_estomago"), ExtResource("42_fantasma"), ExtResource("43_filo"), ExtResource("44_gatillo"), ExtResource("45_granadero"), ExtResource("46_halcon"), ExtResource("47_maraton"), ExtResource("48_mula"), ExtResource("49_pacto"), ExtResource("50_pared"), ExtResource("51_pies"), ExtResource("52_plomo"), ExtResource("53_pulso"), ExtResource("54_reflejos"), ExtResource("55_sangre"), ExtResource("56_soda"), ExtResource("57_titan")])
+mythic_buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("58_cadaveres"), ExtResource("59_coloso"), ExtResource("60_fenix"), ExtResource("61_frenesi"), ExtResource("62_fuego"), ExtResource("63_lluvia"), ExtResource("64_rebote"), ExtResource("65_segador"), ExtResource("66_tormenta"), ExtResource("67_volatiles")])
+team_buff_pool = Array[ExtResource("25_buff_data")]([ExtResource("68_avaricia"), ExtResource("69_botin"), ExtResource("70_furia"), ExtResource("71_hermandad"), ExtResource("72_horda"), ExtResource("73_lenta"), ExtResource("74_romas"), ExtResource("75_viento")])
+power_ups = Array[ExtResource("26_power_up_d")]([ExtResource("76_max_ammo"), ExtResource("77_insta_kill"), ExtResource("78_double_poi"), ExtResource("79_nuke"), ExtResource("80_carpenter"), ExtResource("81_fire_sale")])
+power_up_scene = ExtResource("82_power_up")
 telegraph_scene = ExtResource("20_telegraph")
 shockwave_scene = ExtResource("21_shockwave")
 zombie_root = NodePath("../PixelView/World/Zombies")
 power_up_root = NodePath("../PixelView/World/PowerUps")
 
-[node name="HUD" parent="." instance=ExtResource("72_hud") node_paths=PackedStringArray("director")]
+[node name="HUD" parent="." instance=ExtResource("83_hud") node_paths=PackedStringArray("director")]
 unique_name_in_owner = true
 director = NodePath("../Director")

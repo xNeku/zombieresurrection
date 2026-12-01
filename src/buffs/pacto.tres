@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"pacto"
 display_name = "Pacto Oscuro"
-description = "+50 % de daño, pero -25 de vida máxima."
-rarity = 2
+description = "Más daño a cambio de un trozo de ti."
+rarity = 3
 max_stacks = 2
-stats = {"damage": 0.5, "max_health": -25.0}
+stats = {"damage": 0.45, "max_health": -25.0}

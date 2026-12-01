@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lluvia"
+display_name = "Lluvia de Plomo"
+description = "Dos balas más por disparo."
+rarity = 4
+max_stacks = 1
+stats = {"extra_bullets": 2.0}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://src/buffs/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"soda"
+display_name = "Soda Relámpago"
+description = "Las manos van solas."
+rarity = 1
+max_stacks = 4
+stats = {"reload_speed": 0.35}

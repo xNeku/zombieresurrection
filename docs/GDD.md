@@ -20,10 +20,40 @@ Plaza (inicio, autobús, cafetería) · Calle Mayor (bar, grieta de lava) · Igl
 Gasolinera (charcos de lava) · Cementerio (Forja) · Granja · Aserradero · Vertedero · Bosque. Se puede dar la vuelta
 entera para "entrenar" hordas.
 
+## Bufos (como bebidas, pero se ganan al acabar cada ronda)
+Panel pequeño a la derecha (no para el juego): 3 a elegir con clic, 1-2-3 o la cruceta. Rarezas como los objetos de
+Diablo 2: común (blanco), mágico (azul), raro (amarillo), legendario (dorado) y mítico (naranja).
+Normales: Titán (+80 vida, dos golpes más), Soda Relámpago (recarga), Doble Bala, Maratón (aguante y carrera),
+Rebote de Pared (saltar contra una pared), Doble Salto, Pies Ligeros, Gatillo Loco, Ojo de Halcón, Cargador Hondo,
+Plomo Pesado, Sangre Ajena, Esquiva Fantasma, Reflejos, Codicia, Filo Oxidado, Granadero, Pulso Firme, Carne Terca,
+Mula de Carga, Estómago de Hierro y Pacto Oscuro.
+Míticos (solo tras matar al jefe, rondas 10, 20...): Balas Volátiles (los críticos explotan), Rebote Infernal (la bala
+salta a otro zombi), Balas de Fuego, Fénix, Segador, Frenesí, Lluvia de Plomo, Cadáveres Volátiles, Tormenta y Coloso.
+Cada 5 rondas: botín de dinero para todos (1500, +500 cada vez) y votación de un pacto de grupo.
+
+## Dificultad (`src/game/difficulty_normal.tres`)
+Más zombis, más vida (lineal hasta la 9, luego x1,1 por ronda), más corredores desde la 3 y esprínters desde la 8,
+todos un poco más rápidos cada ronda y algo más de daño desde la 8. Alta a propósito: los bufos son fuertes, pero si no
+te mueves bien la horda te come.
+
+## IA de los zombis: trenes
+Si te ven, van a por ti; si no, siguen tu rastro (migas cada metro), así se ponen en fila detrás de ti como en los
+juegos de zombis por rondas y se les puede "entrenar" en círculos. Giran con inercia (no se dan la vuelta en seco),
+aceleran en los últimos metros y los que se quedan perdidos lejos reaparecen más cerca.
+
 ## Bebidas (necesitan corriente salvo Segundo Aliento)
 Sangre de Toro (+150 vida) · Mano Rápida (recarga x2) · Doble Gatillo (cadencia y daño) · Segundo Aliento (levantar
 rápido, autorrevivir) · Pies de Liebre (velocidad y aguante) · Tercera Mano (3 armas) · Piel de Ceniza (inmune a
 explosiones y lava). Máximo 4 (ampliable con bufos). Se pierden al caer.
+
+## La Forja (mejorar el arma)
+Dejas el arma en el yunque, el martillo la golpea 4 veces con chispas y sale con otro nombre, el doble de daño, más
+balas, balas rojas y una skin de vetas de lava. Si no la recoges en 12 s, se pierde.
+
+## Personajes
+Abuelo (gordo, negro, barba blanca y pelo canoso, rebeca de cuadros), Rapao (rapado, pendientes, camiseta de
+tirantes, pantalón militar de camuflaje y botas), Chica (sujetador y chándal azul con rayas), Friki (gafas, camiseta
+estampada, pantalón corto y mochila). Todos con la ropa rota y sucia.
 
 ## Armas
 Pistola .45 (inicial), Revólver Mágnum, Escopeta, Recortada, Subfusil, Carabina (ráfaga), Fusil de asalto,

@@ -12,14 +12,11 @@
 [ext_resource type="Resource" path="res://src/weapons/lmg.tres" id="10_w"]
 [ext_resource type="Resource" path="res://src/weapons/launcher.tres" id="11_w"]
 [ext_resource type="Resource" path="res://src/weapons/hellray.tres" id="12_w"]
-[ext_resource type="Shader" path="res://assets/materials/world_lit.gdshader" id="99_sh"]
+[ext_resource type="Shader" path="res://src/weapons/upgraded_camo.gdshader" id="99_sh"]
 
 [sub_resource type="ShaderMaterial" id="Upgraded"]
 render_priority = 1
 shader = ExtResource("99_sh")
-shader_parameter/albedo_color = Color(0.45, 0.04, 0.02, 1)
-shader_parameter/emission_color = Color(1, 0.2, 0.05, 1)
-shader_parameter/emission_energy = 0.6
 
 [resource]
 script = ExtResource("1_script")

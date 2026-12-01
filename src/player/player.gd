@@ -128,12 +128,17 @@ var _self_revives := 0
 var _ammo_regen_acc := 0.0
 var _semi_released := true
 var _floor_y := 0.0
+var _frenzy := 0
+var _frenzy_time := 0.0
+var _air_jumps := 0
+var _phoenix := 0
 var _upper_clip := "Pistol_Idle"
 var _upper_speed := 1.0
 
 @onready var avatar_holder: Node3D = $AvatarHolder
 @onready var lantern: OmniLight3D = $Lantern
-@onready var muzzle_light: OmniLight3D = $MuzzleLight
+@onready var muzzle_light: OmniLight3D = $AvatarHolder/MuzzleLight
+@onready var muzzle_flash: MeshInstance3D = $AvatarHolder/MuzzleFlash
 @onready var interact_area: Area3D = $InteractArea
 @onready var feet: Area3D = $Feet
 @onready var revive_spot: ReviveSpot = $ReviveSpot
@@ -206,6 +211,10 @@ func _physics_process(delta: float) -> void:
 func _timers(delta: float) -> void:
 	_fire_cooldown -= delta
 	_melee_cooldown -= delta
+	if _frenzy > 0:
+		_frenzy_time -= delta
+		if _frenzy_time <= 0.0:
+			_frenzy = 0
 	_action_left -= delta
 	_invulnerable -= delta
 	_since_damage += delta
@@ -308,8 +317,22 @@ func _move(delta: float) -> void:
 		velocity.z = horizontal.z
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+		if state == State.ALIVE and input.just_pressed(&"jump"):
+			if stat("wall_jump") > 0.0 and is_on_wall():
+				# rebote en la pared: sale despedido hacia fuera y hacia arriba
+				var away := get_wall_normal()
+				away.y = 0.0
+				velocity = away.normalized() * 7.5 + Vector3.UP * jump_velocity * (1.0 + stat("jump"))
+				_play_upper("Jump_Start", 1.2, true)
+				Game.current.gore.dust(global_position + Vector3.UP, 6)
+			elif _air_jumps > 0:
+				_air_jumps -= 1
+				velocity.y = jump_velocity * 0.9 * (1.0 + stat("jump"))
+				_play_upper("Jump_Start", 1.2, true)
+				Game.current.gore.dust(global_position, 4)
 	elif state == State.ALIVE and input.just_pressed(&"jump"):
 		velocity.y = jump_velocity * (1.0 + stat("jump"))
+		_air_jumps = int(stat("double_jump"))
 		_play_upper("Jump_Start", 1.0, true)
 	move_and_slide()
 	if is_on_floor():
@@ -363,7 +386,7 @@ func _weapon_input() -> void:
 		if not input.pressed(&"fire"):
 			_semi_released = true
 		return
-	var wants := input.pressed(&"fire")
+	var wants := input.pressed(&"fire") and not (input.is_keyboard() and Game.current.hud.pointer_over_ui())
 	if not wants:
 		_semi_released = true
 		_burst_left = 0
@@ -410,11 +433,15 @@ func _shoot(slot: WeaponSlot) -> void:
 	var ends := PackedVector3Array()
 	var space := get_world_3d().direct_space_state
 	var pierce := slot.data.pierce + int(stat("pierce"))
-	for i in slot.data.pellets:
-		var dir := aim_dir.rotated(Vector3.UP, randf_range(-spread, spread))
+	var bullets := slot.data.pellets + int(stat("extra_bullets")) * (1 if slot.data.pellets == 1 else 3)
+	var any_crit := false
+	for i in bullets:
+		# las balas extra salen un poco abiertas (doble bala)
+		var extra_spread := (i - (bullets - 1) * 0.5) * 0.05 if slot.data.pellets == 1 else 0.0
+		var dir := aim_dir.rotated(Vector3.UP, randf_range(-spread, spread) + extra_spread)
 		var to := origin + dir * slot.data.max_range
 		var exclude: Array[RID] = [get_rid()]
-		var damage := slot.damage() * (1.0 + stat("damage"))
+		var damage := slot.damage() * (1.0 + stat("damage")) * (1.0 + stat("frenzy") * _frenzy)
 		var end := to
 		for hit_index in pierce + 1:
 			var query := PhysicsRayQueryParameters3D.create(origin, to, 1 | 4, exclude)
@@ -427,13 +454,41 @@ func _shoot(slot: WeaponSlot) -> void:
 				Game.current.gore.sparks(hit.position, hit.normal)
 				break
 			var crit := randf() < 0.05 + stat("crit_chance")
-			zombie.request_hit(damage * (2.0 if crit else 1.0), name, dir, slot.data.knockback, Zombie.HIT_BULLET | (Zombie.HIT_CRIT if crit else 0))
+			var flags := Zombie.HIT_BULLET | (Zombie.HIT_CRIT if crit else 0) | (Zombie.HIT_FIRE if randf() < stat("burn") else 0)
+			zombie.request_hit(damage * (2.0 if crit else 1.0), name, dir, slot.data.knockback, flags)
+			any_crit = any_crit or crit
+			if crit and stat("crit_explode") > 0.0:
+				blast(hit.position, 2.2, damage * 1.5, false)
+			if randf() < stat("ricochet"):
+				var bounce := _ricochet(hit.position, zombie, damage * 0.7)
+				if bounce != Vector3.INF:
+					ends.append(bounce)
+					Game.current.bullets.add(hit.position, PackedVector3Array([bounce]), color, slot.data.tracer_width)
 			exclude.append(zombie.get_rid())
 			damage *= 0.75
 		ends.append(end)
+	if any_crit:
+		Events.camera_shake_requested.emit(slot.data.kick * 2.5 + 0.08, 0.1)
+		Events.hitstop_requested.emit(0.015)
 	Game.current.bullets.add(origin, ends, color, slot.data.tracer_width)
 	_fire_fx.rpc(origin, ends, color, slot.data.tracer_width)
 	changed.emit()
+
+
+## Rebote: la bala salta al zombi más cercano (que no sea el golpeado). Devuelve dónde acaba o INF.
+func _ricochet(from: Vector3, skip: Zombie, damage: float) -> Vector3:
+	var best: Zombie = null
+	var best_distance := 81.0
+	for other in Game.current.director.alive_zombies():
+		var d := other.global_position.distance_squared_to(from)
+		if other != skip and d < best_distance:
+			best_distance = d
+			best = other
+	if best == null:
+		return Vector3.INF
+	var to := best.global_position + Vector3(0, 1.1, 0)
+	best.request_hit(damage, name, (to - from).normalized(), 0.3, Zombie.HIT_BULLET)
+	return to
 
 
 ## Disparo que ven los demás (las balas ya se han calculado en el dueño).
@@ -446,7 +501,11 @@ func _fire_fx(origin: Vector3, ends: PackedVector3Array, color: Color, width: fl
 
 func _flash_muzzle() -> void:
 	muzzle_light.visible = true
-	get_tree().create_timer(0.05).timeout.connect(func() -> void: muzzle_light.visible = false)
+	muzzle_flash.visible = true
+	muzzle_flash.rotation.z = randf() * TAU
+	get_tree().create_timer(0.05).timeout.connect(func() -> void:
+		muzzle_light.visible = false
+		muzzle_flash.visible = false)
 
 
 func start_reload() -> void:
@@ -501,6 +560,15 @@ func give_weapon(data: WeaponData, upgraded: bool = false) -> void:
 	else:
 		weapons[current] = WeaponSlot.new(data, upgraded)
 	_update_weapon_key()
+
+
+## Quita el arma de la mano (la Forja se la queda un rato). Devuelve la que era.
+func take_current_weapon() -> WeaponSlot:
+	var slot := current_weapon()
+	weapons.erase(slot)
+	current = clampi(current, 0, maxi(0, weapons.size() - 1))
+	_update_weapon_key()
+	return slot
 
 
 func refill_all_ammo() -> void:
@@ -586,7 +654,7 @@ func _throw_grenade() -> void:
 	var time := 0.9
 	var launch := flat / time
 	launch.y = (target_point.y - origin.y) / time + 0.5 * Grenade.GRAVITY * time
-	_launch(origin, launch, 260.0, 4.0, false)
+	_launch(origin, launch, 260.0 * (1.0 + stat("damage") * 0.5), 4.0 * (1.0 + stat("grenade_radius")), false)
 	changed.emit()
 
 
@@ -670,12 +738,18 @@ func spend(amount: int) -> bool:
 
 ## Puntos que da el host (golpes, muertes, reparar...). Se multiplican por los bufos.
 @rpc("any_peer", "call_local", "reliable")
-func add_points(amount: int, is_kill: bool = false, at: Vector3 = Vector3.ZERO) -> void:
+func add_points(amount: int, is_kill: bool = false, at: Vector3 = Vector3.ZERO, melee: bool = false) -> void:
 	if not is_local():
 		return
 	points += roundi(amount * (1.0 + stat("points")))
 	if is_kill:
 		kills += 1
+		Events.camera_shake_requested.emit(0.05, 0.06)
+		if stat("frenzy") > 0.0:
+			_frenzy = mini(10, _frenzy + 1)
+			_frenzy_time = 3.0
+		if melee and stat("reaper") > 0.0 and current_weapon():
+			current_weapon().mag = current_weapon().max_mag(stat("mag_size"))
 		if stat("heal_on_kill") > 0.0 and state == State.ALIVE:
 			health = minf(health_max, health + stat("heal_on_kill"))
 		if randf() < stat("explode_on_kill"):
@@ -726,7 +800,8 @@ func _hurt_fx() -> void:
 func _go_down() -> void:
 	health = 0.0
 	downs += 1
-	_self_revives = int(stat("self_revives"))
+	_self_revives = int(stat("self_revives")) + _phoenix
+	_phoenix = 0
 	for perk in perks:
 		_self_revives += int(perk.stats.get("self_revives", 0.0))
 	state = State.DOWNED
@@ -851,6 +926,7 @@ func refresh_stats() -> void:
 
 
 func new_round() -> void:
+	_phoenix = int(stat("phoenix"))
 	grenades = mini(max_grenades + int(stat("grenades")), grenades + grenades_per_round + int(stat("grenades")))
 	changed.emit()
 
