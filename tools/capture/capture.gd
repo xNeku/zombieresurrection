@@ -19,6 +19,9 @@ func _ready() -> void:
 	var player := game.players_root.get_child(0) as Player
 	var at: PackedFloat64Array = (args.at as String).split_floats(",")
 	player.global_position = Vector3(at[0], 0.2, at[1])
+	player.max_health = 1e9 # que no muera mientras se hace la foto
+	player._recompute_stats()
+	player.health = player.health_max
 	game.director.round_number = int(args.round) - 1
 	game.director._timer = 0.1
 	await get_tree().create_timer(0.5).timeout
