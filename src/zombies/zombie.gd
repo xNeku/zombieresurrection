@@ -6,7 +6,8 @@ extends CharacterBody3D
 ## director (`RoundDirector._sync_zombies`, todos los zombis en un mensaje) y solo dibujan.
 ## Golpes: quien dispara llama a `request_hit()`; si no es el host, se reenvía al host por RPC.
 ##
-## No tiene malla propia: lo dibuja el ZombieRenderer (sprites horneados, todos en una llamada de dibujo).
+## No tiene malla propia: lo dibuja el ZombieRenderer (modelo 3D con la animación en texturas, VAT: todos los
+## zombis de un tipo en una llamada de dibujo).
 ## El jefe (Boss) sí tiene modelo 3D.
 
 const HIT_BULLET := 1
@@ -42,9 +43,13 @@ var health := 100.0
 var max_health := 100.0
 var speed := 1.3
 var state := State.CHASE
-## Animación (índice en la hoja) y tiempo dentro de ella; los lee el ZombieRenderer.
+## Animación (índice en ZombieType.ANIMS) y tiempo dentro de ella; los lee el ZombieRenderer.
 var anim := 1
 var anim_time := 0.0
+## La animación de antes y cuánto lleva la mezcla con la nueva (transición suave).
+var prev_anim := 1
+var prev_time := 0.0
+var blend := 1.0
 var flash := 0.0
 var alpha := 1.0
 ## 1 = enterrado, 0 = en la superficie.
@@ -205,6 +210,8 @@ func die(dir: Vector3, gib: bool) -> void:
 func _physics_process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 6.0)
 	anim_time += delta * _anim_speed
+	prev_time += delta * _anim_speed
+	blend += delta
 	if state == State.DEAD:
 		return
 	if burning > 0.0:
@@ -328,11 +335,18 @@ func _enter(new_state: State) -> void:
 
 
 func _set_anim(anim_name: StringName, anim_speed: float = 1.0) -> void:
-	var index := type.layout.index_of(anim_name)
+	var index := ZombieType.anim_index(anim_name)
 	_anim_speed = anim_speed
 	if index != anim:
-		anim = index
-		anim_time = 0.0
+		_switch_anim(index)
+
+
+func _switch_anim(index: int) -> void:
+	prev_anim = anim
+	prev_time = anim_time
+	blend = 0.0
+	anim = index
+	anim_time = 0.0
 
 
 func _flat_distance(to: Vector3) -> float:
@@ -422,8 +436,8 @@ func _chase(delta: float) -> Vector3:
 
 
 func _move_anim() -> StringName:
-	if speed > 4.5 and type.layout.index_of(&"charge") > 0:
-		return &"charge"
+	if speed > 4.5:
+		return &"sprint"
 	return &"run" if speed > 2.4 else &"walk"
 
 
@@ -437,7 +451,7 @@ func _move_anim_speed() -> float:
 
 
 func _attack() -> void:
-	_set_anim(&"attack", type.layout.anims[type.layout.index_of(&"attack")].length() / type.attack_time)
+	_set_anim(&"attack", type.anim_length(ZombieType.anim_index(&"attack")) / type.attack_time)
 	var t := _state_time / type.attack_time
 	if not _hit_done and t >= type.attack_hit:
 		_hit_done = true
@@ -536,8 +550,7 @@ func net_update(at: Vector3, new_yaw: float, new_anim: int, new_rise: float, ani
 	rise = new_rise
 	_anim_speed = anim_speed
 	if new_anim != anim:
-		anim = new_anim
-		anim_time = 0.0
+		_switch_anim(new_anim)
 
 
 func _follow_net(delta: float) -> void:

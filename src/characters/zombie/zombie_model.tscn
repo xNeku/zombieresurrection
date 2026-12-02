@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/characters/avatar_3d.gd" id="1_avatar"]
 [ext_resource type="PackedScene" path="res://assets/models/quaternius/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb" id="2_ual"]
 [ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/animations/KayKit_Animations.glb" id="3_kaykit"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb" id="9_ual2"]
 [ext_resource type="Script" path="res://src/characters/zombie/zombie_poser.gd" id="4_poser"]
 
 [node name="ZombieModel" type="Node3D"]
@@ -11,8 +12,8 @@ slot_attachments = {
 0: NodePath("Model/Armature/GeneralSkeleton/HandR/GripR"),
 1: NodePath("Model/Armature/GeneralSkeleton/HandL/GripL")
 }
-looping_clips = PackedStringArray("Idle", "Jog_Fwd", "Walk", "Sprint", "Crouch_Fwd", "Crouch_Idle", "Pistol_Idle", "Running_A", "Running_B", "Walking_A", "Walking_B", "Walking_C", "Walking_Backwards", "Running_Strafe_Left", "Running_Strafe_Right", "2H_Ranged_Aiming", "1H_Ranged_Aiming", "Unarmed_Idle", "Jump_Idle", "Jump", "Spell_Simple_Idle", "Lie_Idle", "Sit_Floor_Idle")
-extra_animation_sources = Array[PackedScene]([ExtResource("3_kaykit")])
+looping_clips = PackedStringArray("Zombie_Idle", "Zombie_Walk_Fwd", "Slide", "NinjaJump_Idle", "Idle", "Jog_Fwd", "Walk", "Sprint", "Crouch_Fwd", "Crouch_Idle", "Pistol_Idle", "Running_A", "Running_B", "Walking_A", "Walking_B", "Walking_C", "Walking_Backwards", "Running_Strafe_Left", "Running_Strafe_Right", "2H_Ranged_Aiming", "1H_Ranged_Aiming", "Unarmed_Idle", "Jump_Idle", "Jump", "Spell_Simple_Idle", "Lie_Idle", "Sit_Floor_Idle")
+extra_animation_sources = Array[PackedScene]([ExtResource("9_ual2"), ExtResource("3_kaykit")])
 animation_bone_remap = {
 "hand.l": "LeftHand",
 "hand.r": "RightHand",

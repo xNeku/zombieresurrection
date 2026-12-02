@@ -14,8 +14,7 @@
 [ext_resource type="Script" path="res://src/fx/bullet_fx.gd" id="12_bullet_fx"]
 [ext_resource type="Shader" path="res://src/fx/bullet_fx.gdshader" id="13_bullet_fx"]
 [ext_resource type="Script" path="res://src/zombies/zombie_renderer.gd" id="14_zombie_ren"]
-[ext_resource type="Shader" path="res://src/zombies/zombie_sprite.gdshader" id="15_zombie_spr"]
-[ext_resource type="Shader" path="res://src/zombies/blob_shadow.gdshader" id="16_blob_shado"]
+[ext_resource type="Shader" path="res://src/zombies/zombie_vat.gdshader" id="15_zombie_spr"]
 [ext_resource type="Script" path="res://src/fx/ground_fog.gd" id="17_ground_fog"]
 [ext_resource type="Shader" path="res://src/fx/ground_fog.gdshader" id="18_ground_fog"]
 [ext_resource type="Script" path="res://src/game/shader_warmup.gd" id="19_shader_war"]
@@ -116,9 +115,6 @@ shader = ExtResource("13_bullet_fx")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
 shader = ExtResource("15_zombie_spr")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
-shader = ExtResource("16_blob_shado")
-
 [sub_resource type="PlaneMesh" id="PlaneMesh_8"]
 size = Vector2(110, 110)
 
@@ -212,12 +208,10 @@ unique_name_in_owner = true
 script = ExtResource("12_bullet_fx")
 material_override = SubResource("ShaderMaterial_5")
 
-[node name="ZombieRenderer" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("director", "camera")]
+[node name="ZombieRenderer" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("director")]
 script = ExtResource("14_zombie_ren")
 director = NodePath("../../../Director")
-camera = NodePath("../Camera")
-sprite_material = SubResource("ShaderMaterial_6")
-shadow_material = SubResource("ShaderMaterial_7")
+vat_material = SubResource("ShaderMaterial_6")
 
 [node name="GroundFog" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("camera")]
 script = ExtResource("17_ground_fog")

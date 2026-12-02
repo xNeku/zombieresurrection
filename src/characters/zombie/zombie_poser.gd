@@ -3,7 +3,7 @@ class_name ZombiePoser
 extends SkeletonModifier3D
 ## Convierte cualquier animación humana en una de zombi: después de la animación, gira unos huesos un poco más
 ## (brazos hacia delante, espalda encorvada, cabeza caída) y añade un bamboleo. Va dentro del Skeleton3D.
-## Lo usan el modelo 3D del jefe y el horneador de sprites (que cambia `strength` por animación).
+## Lo puede usar el modelo 3D del jefe.
 
 ## Hueso (nombre del humanoide) -> giro extra en grados (x, y, z, en los ejes del hueso).
 @export var bone_offsets := {

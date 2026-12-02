@@ -1,29 +1,37 @@
 class_name ZombieRenderer
 extends Node3D
-## Dibuja TODOS los zombis con sprites: un MultiMesh por hoja de sprites (una llamada de dibujo por tipo de zombi,
-## da igual que haya 10 o 300) y otro para las sombras redondas. Cada frame copia de cada zombi su posición,
-## fotograma, destello y opacidad (ver zombie_sprite.gdshader).
+## Dibuja TODOS los zombis: un MultiMesh por tipo de zombi con su modelo 3D horneado a VAT (zombie_vat.gdshader),
+## una llamada de dibujo por tipo aunque haya 300. Cada frame copia de cada zombi su posición, giro, tamaño, fotograma
+## (y el de la animación anterior para mezclarlas), destello, fuego y opacidad.
 
-## Zombis por hoja como máximo.
+## Zombis por tipo como máximo.
 @export var capacity := 320
-@export var sprite_material: ShaderMaterial
-@export var shadow_material: Material
+@export var vat_material: ShaderMaterial
 @export var director: RoundDirector
-@export var camera: GroupCamera3D
+## Segundos de mezcla al cambiar de animación.
+@export var blend_time := 0.18
 
-var _sheets := {} # Texture2D -> MultiMeshInstance3D
-var _shadows: MultiMeshInstance3D
-
-
-func _ready() -> void:
-	_shadows = _make_multimesh(_shadow_mesh(), shadow_material, false, false)
+var _multimeshes := {} # ZombieType -> MultiMeshInstance3D
 
 
-func _make_multimesh(mesh: Mesh, material: Material, custom: bool, colors: bool) -> MultiMeshInstance3D:
+func _multimesh(type: ZombieType) -> MultiMeshInstance3D:
+	if _multimeshes.has(type):
+		return _multimeshes[type]
+	var source := type.vat_scene.instantiate()
+	var mesh := (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	source.free()
+	var material := vat_material.duplicate() as ShaderMaterial
+	material.set_shader_parameter(&"pos_hi", type.vat_pos_hi)
+	material.set_shader_parameter(&"pos_lo", type.vat_pos_lo)
+	material.set_shader_parameter(&"normals", type.vat_normals)
+	material.set_shader_parameter(&"bounds_min", type.vat_min)
+	material.set_shader_parameter(&"bounds_max", type.vat_max)
+	material.set_shader_parameter(&"tint", type.tint)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = custom
-	mm.use_colors = colors
+	mm.use_custom_data = true
+	# con colores por instancia (blancos): sin ellos, en Compatibility el color del vértice llega mal
+	mm.use_colors = true
 	mm.mesh = mesh
 	mm.instance_count = capacity
 	mm.visible_instance_count = 0
@@ -31,48 +39,26 @@ func _make_multimesh(mesh: Mesh, material: Material, custom: bool, colors: bool)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = material
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
+	_multimeshes[type] = mmi
 	return mmi
-
-
-func _shadow_mesh() -> Mesh:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(1.0, 0.7)
-	return plane
-
-
-func _sheet(type: ZombieType) -> MultiMeshInstance3D:
-	if not _sheets.has(type.sheet):
-		var quad := QuadMesh.new()
-		var material := sprite_material.duplicate() as ShaderMaterial
-		material.set_shader_parameter(&"sheet", type.sheet)
-		material.set_shader_parameter(&"grid", Vector2(type.layout.columns(), type.layout.rows()))
-		material.set_shader_parameter(&"frame_meters", Vector2(type.layout.frame_size) / type.layout.pixels_per_meter)
-		material.set_shader_parameter(&"feet_v", type.layout.feet_v)
-		_sheets[type.sheet] = _make_multimesh(quad, material, true, true)
-	return _sheets[type.sheet]
 
 
 func _process(_delta: float) -> void:
 	if director == null:
 		return
-	var cam_yaw := deg_to_rad(camera.yaw_degrees) if camera else deg_to_rad(45.0)
-	var by_sheet := {}
+	var by_type := {}
 	for zombie: Zombie in director.zombies.values():
-		if is_instance_valid(zombie) and zombie.type.sheet:
-			if not by_sheet.has(zombie.type.sheet):
-				by_sheet[zombie.type.sheet] = []
-			(by_sheet[zombie.type.sheet] as Array).append(zombie)
-	var shadows := PackedFloat32Array()
-	shadows.resize(capacity * 12)
-	var shadow_count := 0
-	for sheet: Texture2D in _sheets:
-		if not by_sheet.has(sheet):
-			(_sheets[sheet] as MultiMeshInstance3D).multimesh.visible_instance_count = 0
-	for sheet: Texture2D in by_sheet:
-		var list: Array = by_sheet[sheet]
-		var mmi := _sheet((list[0] as Zombie).type)
+		if is_instance_valid(zombie) and zombie.type.vat_scene:
+			if not by_type.has(zombie.type):
+				by_type[zombie.type] = []
+			(by_type[zombie.type] as Array).append(zombie)
+	for type: ZombieType in _multimeshes:
+		if not by_type.has(type):
+			(_multimeshes[type] as MultiMeshInstance3D).multimesh.visible_instance_count = 0
+	for type: ZombieType in by_type:
+		var list: Array = by_type[type]
+		var mmi := _multimesh(type)
 		var buffer := PackedFloat32Array()
 		buffer.resize(capacity * 20)
 		var n := 0
@@ -80,30 +66,19 @@ func _process(_delta: float) -> void:
 			if n >= capacity:
 				break
 			var p := zombie.get_global_transform_interpolated().origin
-			var s := zombie.type.scale
-			var layout := zombie.type.layout
-			var anim := layout.anims[zombie.anim]
-			var frame := int(zombie.anim_time * anim.fps)
-			frame = frame % anim.frames if anim.loop else mini(frame, anim.frames - 1)
-			var rel := rad_to_deg(zombie.yaw - cam_yaw)
-			var dir := posmod(roundi((180.0 - rel) / (360.0 / layout.directions)), layout.directions)
+			var s := type.scale
+			var c := cos(zombie.yaw) * s
+			var si := sin(zombie.yaw) * s
 			var o := n * 20
-			buffer[o] = s; buffer[o + 3] = p.x
-			buffer[o + 5] = s; buffer[o + 7] = p.y
-			buffer[o + 10] = s; buffer[o + 11] = p.z
-			var tint := zombie.type.tint
-			buffer[o + 12] = tint.r; buffer[o + 13] = tint.g; buffer[o + 14] = tint.b; buffer[o + 15] = 1.0 - clampf(zombie.burning, 0.0, 1.0)
-			buffer[o + 16] = (zombie.anim * layout.directions + dir) * layout.columns() + frame
-			buffer[o + 17] = zombie.flash; buffer[o + 18] = zombie.alpha; buffer[o + 19] = zombie.rise
+			# giro en Y y tamaño; se hunde en el suelo al salir (`rise`)
+			buffer[o] = c; buffer[o + 1] = 0.0; buffer[o + 2] = si; buffer[o + 3] = p.x
+			buffer[o + 4] = 0.0; buffer[o + 5] = s; buffer[o + 6] = 0.0; buffer[o + 7] = p.y - zombie.rise * 1.9 * s
+			buffer[o + 8] = -si; buffer[o + 9] = 0.0; buffer[o + 10] = c; buffer[o + 11] = p.z
+			buffer[o + 12] = 1.0; buffer[o + 13] = 1.0; buffer[o + 14] = 1.0; buffer[o + 15] = 1.0
+			buffer[o + 16] = type.vat_frame(zombie.anim, zombie.anim_time)
+			buffer[o + 17] = type.vat_frame(zombie.prev_anim, zombie.prev_time)
+			buffer[o + 18] = clampf(zombie.blend / blend_time, 0.0, 1.0)
+			buffer[o + 19] = roundf(zombie.alpha * 10.0) * 4.0 + (2.0 if zombie.burning > 0.0 else 0.0) + minf(zombie.flash, 0.99)
 			n += 1
-			if zombie.alpha > 0.5 and zombie.rise < 0.5 and shadow_count < capacity:
-				var so := shadow_count * 12
-				var ss := s * 1.1
-				shadows[so] = ss; shadows[so + 5] = 1.0; shadows[so + 10] = ss
-				shadows[so + 3] = p.x; shadows[so + 7] = p.y + 0.03; shadows[so + 11] = p.z
-				shadow_count += 1
 		RenderingServer.multimesh_set_buffer(mmi.multimesh.get_rid(), buffer)
 		mmi.multimesh.visible_instance_count = n
-	if shadow_count > 0:
-		RenderingServer.multimesh_set_buffer(_shadows.multimesh.get_rid(), shadows)
-	_shadows.multimesh.visible_instance_count = shadow_count

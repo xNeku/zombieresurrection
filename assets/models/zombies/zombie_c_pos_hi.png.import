@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckqo2lgl02eps"
-path="res://.godot/imported/zombie_c.png-f1cccd0ae3d9c65117a5eb36fea2a375.ctex"
+uid="uid://6kxug8yhn48u"
+path="res://.godot/imported/zombie_c_pos_hi.png-2e28024665b595e2562fd0f388dbe5dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/zombies/zombie_c.png"
-dest_files=["res://.godot/imported/zombie_c.png-f1cccd0ae3d9c65117a5eb36fea2a375.ctex"]
+source_file="res://assets/models/zombies/zombie_c_pos_hi.png"
+dest_files=["res://.godot/imported/zombie_c_pos_hi.png-2e28024665b595e2562fd0f388dbe5dd.ctex"]
 
 [params]
 
@@ -21,7 +21,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
@@ -31,10 +31,10 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

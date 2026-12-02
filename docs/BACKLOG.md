@@ -6,7 +6,7 @@ Leyenda: `[ ]` pendiente · `[~]` en curso (pon tu nombre) · `[x]` hecho
 
 - [x] Base de GreedIT: red (solo / host / unirse), cámara isométrica, vista pixelada, shader único, personaje animado
 - [x] Ropa de calle rota generada en Blender (camiseta, chaqueta, pantalón, calzado) y cuerpo de zombi con heridas
-- [x] Zombis horneados a sprites de 8 direcciones (3 tipos) con postura de zombi sobre cualquier animación
+- [x] Zombis horneados a sprites de 8 direcciones (sustituidos por VAT en el hito 3)
 - [x] Supervivientes 3D (4 looks), piernas y tronco separados (correr y disparar a la vez)
 - [x] Armas por datos (10), cuchillo, granadas, recarga, cambio de arma, Forja
 - [x] Rondas, élite (5), jefe (10), bufos por ronda y votación de grupo cada 5
@@ -29,7 +29,16 @@ Leyenda: `[ ]` pendiente · `[~]` en curso (pon tu nombre) · `[x]` hecho
 - [x] Temblor leve al disparar y matar, más fuerte y con microcongelado en los críticos
 - [x] Personajes nuevos: Abuelo, Rapao, Chica y Friki (cuerpos deformados en Blender, ropa y accesorios nuevos)
 
+## Hito 3: zombis 3D y taller de animaciones (hecho)
+
+- [x] Zombis 3D con animación en texturas (VAT) en vez de sprites: giro suave, mezcla entre animaciones, sombras reales
+- [x] Universal Animation Library 2 (zombie walk/idle/scratch, deslizar, salto ninja, trepar, beber, lanzar...)
+- [x] Taller de animaciones (artefacto): elegir la animación de cada acción y retocarla
+
 ## Pendiente
+
+- [ ] Aplicar en el juego lo elegido en el Taller de animaciones (supervivientes y zombis)
+- [ ] Mapa nuevo con principios de diseño de mapas de zombis por rondas (sala de inicio, cruce central, lava...)
 
 - [ ] Kit de animaciones de parkour (público) para el salto en la pared y el doble salto (ahora usan Jump_Start)
 

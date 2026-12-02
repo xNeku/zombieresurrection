@@ -1,16 +1,23 @@
 [gd_resource type="Resource" script_class="ZombieType" format=3]
 
 [ext_resource type="Script" path="res://src/zombies/zombie_type.gd" id="1_script"]
-[ext_resource type="Resource" path="res://src/zombies/zombie_layout.tres" id="2_ext"]
-[ext_resource type="Texture2D" path="res://assets/sprites/zombies/zombie_c.png" id="3_ext"]
+[ext_resource type="PackedScene" path="res://assets/models/zombies/zombie_c.glb" id="10_vat"]
+[ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_c_pos_hi.png" id="11_hi"]
+[ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_c_pos_lo.png" id="12_lo"]
+[ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_c_nrm.png" id="13_nrm"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"obrero"
-layout = ExtResource("2_ext")
-sheet = ExtResource("3_ext")
 display_name = "Obrero"
 health_multiplier = 0.9
 walk_speed = Vector2(1.1, 1.7)
 run_speed = Vector2(3.4, 4.4)
 damage = 35.0
+vat_scene = ExtResource("10_vat")
+vat_pos_hi = ExtResource("11_hi")
+vat_pos_lo = ExtResource("12_lo")
+vat_normals = ExtResource("13_nrm")
+vat_min = Vector3(-1.14552, -1.22786, -0.0853837)
+vat_max = Vector3(0.871242, 1.77297, 1.97536)
+vat_clips = {"idle": [0, 20, 15, true], "walk": [21, 20, 15, true], "run": [42, 14, 15, true], "attack": [57, 27, 15, false], "hit": [84, 5, 15, false], "death": [89, 36, 15, false], "tear": [125, 27, 15, true], "slam": [153, 65, 15, false], "roar": [218, 8, 15, false], "charge": [226, 10, 15, true], "sprint": [237, 10, 15, true]}

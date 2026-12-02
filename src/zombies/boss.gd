@@ -5,9 +5,12 @@ extends Zombie
 ##   - salto aplastante sobre el jugador más lejano
 ##   - lava bajo los pies de los jugadores
 ##   - invoca esbirros
-## Las animaciones salen de la misma lista que los sprites (`type.layout`, su `clip`), así el host manda un número.
+## Por red viaja el índice de la animación (ZombieType.ANIMS); `clips` dice qué animación del modelo 3D usa cada una.
 
 @export var lava_scene: PackedScene
+## Animación del juego -> animación del modelo 3D.
+@export var clips := {"idle": "Zombie_Idle", "walk": "Zombie_Walk_Fwd", "run": "Jog_Fwd", "attack": "Zombie_Scratch", "hit": "Hit_Chest",
+	"death": "Death01", "tear": "Zombie_Scratch", "slam": "Sword_Heavy_Combo", "roar": "Spell_Simple_Enter", "charge": "Sprint", "sprint": "Sprint"}
 @export var wave_speed := 11.0
 @export var wave_radius := 18.0
 @export var wave_damage := 45.0
@@ -30,8 +33,7 @@ func _process(_delta: float) -> void:
 	model.rotation.y = yaw
 	if anim != _shown_anim:
 		_shown_anim = anim
-		var data := type.layout.anims[anim]
-		model.play(data.clip, _anim_speed if anim != type.layout.index_of(&"death") else 1.0)
+		model.play(clips.get(String(ZombieType.ANIMS[anim]), "Idle"), _anim_speed if ZombieType.ANIMS[anim] != &"death" else 1.0)
 
 
 func _physics_process(delta: float) -> void:

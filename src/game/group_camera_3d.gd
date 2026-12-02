@@ -5,14 +5,13 @@ extends Camera3D
 ## alejarse más (`leash`). Ortográfica y pegada a la rejilla de píxeles (PixelView mueve la imagen el resto).
 
 @export_group("Vista")
-## Girada 45° y a 30° del suelo (las líneas del suelo salen 2:1, como el pixel art). Los sprites de los zombis
-## están horneados con este ángulo: si lo cambias, vuelve a hornearlos.
+## Girada 45° y a 30° del suelo (las líneas del suelo salen 2:1, como el pixel art).
 @export var yaw_degrees := 45.0
 @export_range(20.0, 90.0) var pitch_degrees := 30.0
 @export var distance := 60.0
 
 @export_group("Zoom")
-## Alto visible en metros. 16.875 = 32 píxeles por metro, el tamaño al que se hornearon los sprites.
+## Alto visible en metros (16.875 = 32 píxeles por metro en la vista pixelada).
 @export var zoom_default := 16.875
 @export var zoom_max := 26.0
 ## Margen (m) alrededor de los jugadores al encuadrar a varios.

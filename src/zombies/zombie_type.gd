@@ -1,16 +1,28 @@
 class_name ZombieType
 extends Resource
-## Un tipo de zombi: aspecto (hoja de sprites), vida, velocidad, daño y habilidades.
+## Un tipo de zombi: aspecto (modelo 3D horneado a VAT), vida, velocidad, daño y habilidades.
 ## Los normales, el élite de las rondas 5, 15, 25... y el jefe de las 10, 20... son .tres de src/zombies/types/.
+## El aspecto lo hornea tools/blender/bake_zombies.py; los campos "vat_*" los rellena tools/zombie_types.py con su JSON.
+
+## Animaciones de todos los zombis (mismo orden y nombres que CLIPS en bake_zombies.py). Por red viaja el índice.
+const ANIMS: Array[StringName] = [&"idle", &"walk", &"run", &"attack", &"hit", &"death", &"tear", &"slam", &"roar", &"charge", &"sprint"]
 
 @export var id: StringName
 @export var display_name := ""
-@export var sheet: Texture2D
-@export var layout: SpriteSheetLayout
 ## Tamaño en el mundo (1 = como se horneó).
 @export var scale := 1.0
-## Color que multiplica el sprite.
+## Color que multiplica el modelo (élites).
 @export var tint := Color.WHITE
+
+@export_group("Modelo (VAT)")
+@export var vat_scene: PackedScene
+@export var vat_pos_hi: Texture2D
+@export var vat_pos_lo: Texture2D
+@export var vat_normals: Texture2D
+@export var vat_min := Vector3.ZERO
+@export var vat_max := Vector3.ONE
+## Animación -> [primera fila, fotogramas, fotogramas por segundo, en bucle].
+@export var vat_clips := {}
 
 @export_group("Vida")
 ## Multiplica la vida de la ronda.
@@ -46,3 +58,25 @@ extends Resource
 @export var slam_radius := 3.5
 @export var slam_damage := 55.0
 @export var ability_cooldown := Vector2(3.0, 6.0)
+
+
+static func anim_index(anim_name: StringName) -> int:
+	return maxi(0, ANIMS.find(anim_name))
+
+
+## Segundos que dura una animación horneada.
+func anim_length(index: int) -> float:
+	var clip: Array = vat_clips.get(String(ANIMS[index]), [0, 10, 15.0, true])
+	return float(clip[1]) / float(clip[2])
+
+
+## Fotograma (fila de la textura, con decimales para interpolar) de una animación en un momento.
+func vat_frame(index: int, time: float) -> float:
+	var clip: Array = vat_clips.get(String(ANIMS[index]), [0, 1, 15.0, true])
+	var frames := float(clip[1])
+	var f := time * float(clip[2])
+	if clip[3]:
+		f = fmod(f, frames)
+	else:
+		f = minf(f, frames - 1.001)
+	return float(clip[0]) + f

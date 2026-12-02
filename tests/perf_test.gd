@@ -1,5 +1,5 @@
 extends Node
-## Rendimiento: N zombis persiguiendo al jugador por el mapa (IA, caminos, física y sprites).
+## Rendimiento: N zombis persiguiendo al jugador por el mapa (IA, caminos, física y dibujo VAT).
 ##   godot --headless --path . --fixed-fps 60 res://tests/perf_test.tscn -- --zombies=150
 ## Imprime el tiempo de CPU por frame (proceso + física). Con pantalla (sin --headless) mide también el dibujo.
 

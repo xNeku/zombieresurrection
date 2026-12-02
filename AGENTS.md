@@ -26,8 +26,8 @@ Si cambias una convención, actualiza este archivo en el mismo commit.
   árboles de nodos, animaciones o UI por código en `_ready()`. El código **instancia** escenas.
 - Las animaciones viven en `AnimationPlayer`/`AnimationTree` dentro de la escena. Los números de balance viven en
   recursos (`WeaponData`, `PerkData`, `BuffData`, `ZombieType`, `PowerUpData`).
-- Excepción medida y documentada: los zombis no tienen malla propia; los dibuja `ZombieRenderer` (MultiMesh). El
-  aspecto se edita en su `ZombieType` (.tres) y en la hoja horneada.
+- Excepción medida y documentada: los zombis no tienen malla propia; los dibuja `ZombieRenderer` (MultiMesh con su
+  modelo 3D horneado a VAT). El aspecto se edita en su `ZombieType` (.tres) y en `tools/blender/bake_zombies.py`.
 
 ## Estructura
 
@@ -39,7 +39,7 @@ assets/
   models/survivors/       ropa rota y cuerpo de zombi generados con Blender (tools/blender/make_clothes.py)
   models/retarget/        mapas de huesos (todas las animaciones valen para todos los personajes)
   materials/world_lit.gdshader  EL material de todo el juego
-  sprites/zombies/        hojas de sprites horneadas (tools/sprite_baker)
+  models/zombies/         zombis 3D horneados a VAT (malla + texturas de animación; tools/blender/bake_zombies.py)
   fonts/                  Cinzel (OFL)
 src/
   autoload/   Events (bus de señales), GameFeel (hitstop, pantalla completa), Net (solo / host / unirse)
@@ -54,7 +54,7 @@ src/
   game/       Game (game.tscn: la partida), RoundDirector (rondas), GroupCamera3D, PixelView, filtro final
   map/        GameMap, RoofHider, materiales del mapa; town/town.tscn = el pueblo
   ui/         menú, HUD, panel por jugador, tarjetas de bufo, tema estilo Diablo 2
-tools/        blender/ (ropa), sprite_baker/ (hornear sprites), capture/ (capturas para revisar el aspecto)
+tools/        blender/ (ropa y zombis VAT), zombie_types.py (datos VAT a los .tres), capture/ (capturas)
 tests/        smoke_test, net_test (host + cliente), perf_test
 ```
 
@@ -97,15 +97,16 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
   B cuadros), emisión y recorte de lo que tapa al jugador. Filtro final `pixel_post_material.tres`.
   Ambiente de noche: luna fría, luz cálida alrededor de cada jugador (radio de luz de Diablo), farolas, bidones con
   fuego, niebla en capas (`GroundFog`).
-- **Cámara**: ortográfica isométrica (45°, 30°). `zoom_default` = 16.875 m = 32 píxeles por metro, el tamaño al que
-  se hornean los sprites. **Si cambias el ángulo, vuelve a hornear.**
+- **Cámara**: ortográfica isométrica (45°, 30°), zoom con `zoom_default`/`zoom_max`.
 - **Personajes**: `Survivor` (Avatar3D con la Universal Animation Library retargeteada + AnimationTree que separa
   piernas y tronco: corre en una dirección y dispara en otra). Cuatro looks (`survivor_1..4.tscn`). Las armas se
   pegan a `GripR` (cañón hacia +Z del modelo).
-- **Zombis = sprites horneados**: `tools/sprite_baker` renderiza los modelos 3D (`zombie_a/b/c.tscn`, ropa de Blender +
-  `ZombiePoser`, que encorva y levanta los brazos sobre cualquier animación) en 8 direcciones con las animaciones de
-  `src/zombies/zombie_layout.tres`. Rehornear si cambias modelos, ropa o el layout:
-  `xvfb-run godot --path . --rendering-driver opengl3 res://tools/sprite_baker/sprite_baker.tscn`
+- **Zombis = 3D con animación en texturas (VAT)**: `tools/blender/bake_zombies.py` junta cada zombi (cuerpo, ropa, pelo,
+  ojos), lo reduce a ~2.500 vértices y guarda la posición y normal de cada vértice en cada fotograma de sus animaciones
+  (`CLIPS`: idle, walk, run... sacadas de los dos packs de Quaternius) en texturas PNG. `zombie_vat.gdshader` las lee en
+  la tarjeta gráfica (interpola fotogramas y mezcla con la animación anterior); `ZombieRenderer` dibuja cada tipo en un
+  MultiMesh. Para rehacerlos: `python tools/blender/bake_zombies.py` y luego `python3 tools/zombie_types.py`.
+  Ojo: el MultiMesh lleva colores por instancia (blancos); sin ellos, en Compatibility el color de vértice llega mal.
 - **Ropa**: `tools/blender/make_clothes.py` (Blender como módulo de Python `bpy`) saca prendas del cuerpo base con sus
   mismos pesos, las infla, las rompe y pinta mugre/sangre/cuadros en los vértices. El color de la tela va en el
   material (.tres), no en el modelo.
@@ -128,12 +129,12 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
 - Zombis **sin física de movimiento**: se deslizan por la rejilla de `ZombieNav`; la separación entre ellos la calcula
   el director con una rejilla espacial (un tercio por frame). Piensan cada `think_interval` (0,1 s; lejos, 0,3 s).
   Siguen siendo cuerpos (capa 3) para las balas y para bloquear al jugador.
-- Dibujo: `ZombieRenderer` (un MultiMesh por hoja + sombras), `Gore` (3 MultiMesh), `BulletFX` (una malla).
+- Dibujo: `ZombieRenderer` (un MultiMesh por tipo de zombi, VAT), `Gore` (3 MultiMesh), `BulletFX` (una malla).
 - Decoración estática dentro de un `StaticBatcher` (`Walls/Visual`, `Ground/Tiles`, `Nature`): el material va en la
   malla, no en `material_override` (si no, no se agrupa).
 - Pocas luces: el renderer Compatibility repite el dibujo por luz. Máximo 8 por objeto.
 - Medir: `godot --headless --path . --fixed-fps 60 res://tests/perf_test.tscn -- --zombies=150` (frame real).
-  Referencia en el contenedor de desarrollo: 150 zombis ≈ 3,4 ms, 300 ≈ 6,5 ms.
+  Referencia en el contenedor de desarrollo: 150 zombis ≈ 2,9 ms, 300 ≈ 7 ms (CPU); ~350 llamadas de dibujo.
 
 ## Verificar antes de hacer commit
 
