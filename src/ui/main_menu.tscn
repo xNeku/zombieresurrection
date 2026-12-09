@@ -78,6 +78,15 @@ custom_minimum_size = Vector2(280, 0)
 size_flags_horizontal = 4
 theme_override_constants/separation = 8
 
+[node name="MapChoice" type="OptionButton" parent="Center/Buttons"]
+unique_name_in_owner = true
+selected = 0
+item_count = 2
+popup/item_0/text = "Mapa: El pueblo"
+popup/item_0/id = 0
+popup/item_1/text = "Mapa: Lugo (prueba)"
+popup/item_1/id = 1
+
 [node name="Solo" type="Button" parent="Center/Buttons"]
 unique_name_in_owner = true
 text = "Jugar"

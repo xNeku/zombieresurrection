@@ -13,7 +13,13 @@ func _ready() -> void:
 			args[kv[0]] = kv[1]
 	Net.mode = Net.Mode.SOLO
 	var game := GAME.instantiate() as Game
+	if args.has("map"): # --map=res://src/map/lugo/lugo.tscn
+		game.use_map(load(args.map) as PackedScene)
 	add_child(game)
+	if args.has("zoom"): # alto visible en metros
+		game.camera.zoom_default = float(args.zoom)
+		game.camera.zoom_max = maxf(game.camera.zoom_max, float(args.zoom))
+		game.camera.size = float(args.zoom)
 	game.director._timer = 0.3
 	await get_tree().create_timer(1.0).timeout
 	var player := game.players_root.get_child(0) as Player
@@ -24,6 +30,8 @@ func _ready() -> void:
 	player.health = player.health_max
 	game.director.round_number = int(args.round) - 1
 	game.director._timer = 0.1
+	if args.has("city_height"): # escala de altura de la ciudad (pruebas de Lugo)
+		(game.map.get_node(^"City") as Node3D).scale.y = float(args.city_height)
 	if args.has("start"): # empieza esa ronda de verdad (cantidad, vida, marea...)
 		game.director._begin_round()
 	await get_tree().create_timer(0.5).timeout

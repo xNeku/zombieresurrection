@@ -1,0 +1,96 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/map/game_map.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://assets/models/lugo/lugo.glb" id="2_city"]
+[ext_resource type="Material" path="res://src/map/materials/dirt.tres" id="3_ground"]
+[ext_resource type="Script" path="res://src/zombies/zombie_spawn.gd" id="4_spawn"]
+[ext_resource type="PackedScene" path="res://src/fx/fire.tscn" id="5_fire"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = ExtResource("3_ground")
+size = Vector2(755, 755)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(755, 2, 755)
+
+[node name="Lugo" type="Node3D" node_paths=PackedStringArray("player_spawns")]
+script = ExtResource("1_map")
+nav_rect = Rect2(-367, -367, 735, 735)
+player_spawns = NodePath("PlayerSpawns")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+collision_layer = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("BoxShape_ground")
+
+[node name="City" parent="." instance=ExtResource("2_city")]
+
+[node name="PlayerSpawns" type="Node3D" parent="."]
+
+[node name="P1" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.31, 0.2, -16.44)
+
+[node name="P2" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.47, 0.2, -13.64)
+
+[node name="P3" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.85, 0.2, -19.56)
+
+[node name="P4" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.50, 0.2, -10.21)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Z1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.00, 0, -18.00)
+script = ExtResource("4_spawn")
+boss_spawn = true
+
+[node name="Z2" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.46, 0, -0.95)
+script = ExtResource("4_spawn")
+
+[node name="Z3" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 0, 8.63)
+script = ExtResource("4_spawn")
+
+[node name="Z4" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.65, 0, 8.63)
+script = ExtResource("4_spawn")
+
+[node name="Z5" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.79, 0, 7.27)
+script = ExtResource("4_spawn")
+
+[node name="Z6" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.00, 0, -18.00)
+script = ExtResource("4_spawn")
+
+[node name="Z7" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.05, 0, -55.09)
+script = ExtResource("4_spawn")
+
+[node name="Z8" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.33, 0, -56.99)
+script = ExtResource("4_spawn")
+
+[node name="Z9" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 0, -34.46)
+script = ExtResource("4_spawn")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Fire1" parent="Lights" instance=ExtResource("5_fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.00, 0, -18.00)
+
+[node name="Fire2" parent="Lights" instance=ExtResource("5_fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.46, 0, -0.95)
+
+[node name="Fire3" parent="Lights" instance=ExtResource("5_fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 0, 8.63)

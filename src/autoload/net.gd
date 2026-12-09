@@ -14,12 +14,19 @@ const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 4
 const MENU_SCENE := "res://src/ui/main_menu.tscn"
 const WORLD_SCENE := "res://src/game/game.tscn"
+## Mapas que se pueden elegir en el menú (nombre -> escena). En online, host y clientes eligen el mismo.
+const MAPS := {
+	"El pueblo": "res://src/map/town/town.tscn",
+	"Lugo (prueba)": "res://src/map/lugo/lugo.tscn",
+}
 
 var mode := Mode.SOLO
 var address := "127.0.0.1"
 var port := DEFAULT_PORT
 ## Último error para enseñarlo en el menú.
 var last_error := ""
+## Escena del mapa elegido (vacío = el que trae game.tscn).
+var map_path := ""
 
 
 ## Guarda el modo y carga el mundo. El mundo arrancará la red al estar listo.
@@ -28,7 +35,10 @@ func play(new_mode: Mode, new_address: String = "127.0.0.1", new_port: int = DEF
 	address = new_address
 	port = new_port
 	last_error = ""
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	var game := (load(WORLD_SCENE) as PackedScene).instantiate() as Game
+	if not map_path.is_empty():
+		game.use_map(load(map_path) as PackedScene)
+	get_tree().change_scene_to_node(game)
 
 
 ## Arranca la red según el modo. Devuelve OK o el error.

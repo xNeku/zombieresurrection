@@ -56,7 +56,7 @@ src/
   game/       Game (game.tscn: la partida), RoundDirector (rondas), GroupCamera3D, PixelView, filtro final
   map/        GameMap, RoofHider, materiales del mapa; town/town.tscn = el pueblo
   ui/         menú, HUD, panel por jugador, tarjetas de bufo, tema estilo Diablo 2
-tools/        blender/ (ropa y zombis VAT), zombie_types.py (datos VAT a los .tres), capture/ (capturas)
+tools/        blender/ (ropa, zombis VAT y ciudades de terraprinter: import_city.py), zombie_types.py (datos VAT a los .tres), capture/ (capturas)
 tests/        smoke_test, net_test (host + cliente), perf_test
 ```
 
@@ -121,6 +121,12 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
   anillo separadas por escombros comprables (`BuyDoor.opens_zones`). Los `ZombieSpawn` solo se usan con su zona
   abierta; con `barricade` el zombi sale fuera de la ventana y arranca las tablas. Los zombis caminan por una rejilla
   (`ZombieNav`, AStarGrid2D) hecha mirando la colisión del mapa: lo que bloquea es la capa 1 a la altura del pecho.
+- **Lugo** (`src/map/lugo/lugo.tscn`, en pruebas): el casco amurallado a tamaño real (735 m), sacado de una maqueta de
+  terraprinter.com con `tools/blender/import_city.py` (escala real, cuesta aplanada, parques y calles simplificados,
+  trozos de 64 m con sufijo `-col` para la colisión). La maqueta original (120 MB) está en la release `mapa-lugo` de
+  GitHub, no en el repo. Materiales propios en `src/map/lugo/materials/` (asignados en el `.import` del .glb).
+  La altura de los edificios se cambia con la escala Y del nodo `City`. El mapa se elige en el menú (`Net.MAPS`,
+  `Game.use_map`); en online, host y clientes tienen que elegir el mismo.
 - **Bufos**: `BuffData` (rareza, estadísticas). Normales en `src/buffs/`, míticos en `src/buffs/mythic/` (tras el jefe),
   de grupo en `src/buffs/team/`. Las claves de estadística y su texto están en `BuffData.STAT_TEXT`; una nueva necesita
   también su efecto en `Player` (busca `stat("...")`). Se eligen en el `OfferPanel` (lado derecho, no para el juego).
@@ -163,7 +169,8 @@ godot --headless --path . res://tests/net_test.tscn -- --role=client --port=7795
 
 Capturas para revisar el aspecto: `xvfb-run godot --path . --rendering-driver opengl3 --resolution 960x540
 res://tools/capture/capture.tscn -- --out=/ruta/foto.png --zombies=40` (`--round=7 --start=1` empieza esa ronda de
-verdad, p. ej. para ver una marea)
+verdad, p. ej. para ver una marea; `--map=res://src/map/lugo/lugo.tscn`, `--zoom=24` y `--city_height=0.45` para
+probar el mapa de Lugo)
 
 ## Git
 

@@ -42,6 +42,17 @@ Leyenda: `[ ]` pendiente · `[~]` en curso (pon tu nombre) · `[x]` hecho
 - [x] Rondas de Marea (cada 7): hasta 2000 vivos a la vez
 - [x] Solo se encienden las luces cercanas (`LightCuller`), F3 con datos, andar y correr sin patinar
 
+## Hito 5: Lugo (en curso)
+
+- [x] Maqueta de terraprinter a mapa del juego (`tools/blender/import_city.py`): escala real, trozos, colisión
+- [x] Elegir mapa en el menú; jugadores en D4, zombis alrededor
+- [ ] Que el dueño elija altura de edificios, zoom y acabados (capturas)
+- [ ] Cuestas reales (hoy se aplana: la rejilla de los zombis y la horda suponen suelo plano)
+- [ ] Zonas por barrios con puertas, ventanas con barricadas, bebidas, caja y forja
+- [ ] Subir a la muralla (escaleras/rampas en las puertas)
+- [ ] El host manda el mapa a los clientes (ahora cada uno lo elige en su menú)
+- [ ] Bajar el peso del .glb (28 MB): cuantizar o quitar normales
+
 ## Pendiente
 
 - [ ] Medir la Marea en el PC y la tablet del dueño (F3) y ajustar `tide_*` y `detailed_max`

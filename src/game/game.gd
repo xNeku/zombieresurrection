@@ -32,6 +32,24 @@ var _devices := {PlayerInput.KEYBOARD: true}
 var _local_count := 1
 
 
+## Cambia el mapa que trae la escena por otro (antes de entrar en el árbol; lo llama `Net.play`).
+func use_map(scene: PackedScene) -> void:
+	var old := get_node(^"PixelView/World/Map")
+	if old.scene_file_path == scene.resource_path:
+		return
+	var parent := old.get_parent()
+	var index := old.get_index()
+	parent.remove_child(old)
+	old.free()
+	var new_map := scene.instantiate() as GameMap
+	new_map.name = &"Map"
+	parent.add_child(new_map)
+	parent.move_child(new_map, index)
+	new_map.owner = self
+	new_map.unique_name_in_owner = true
+	(get_node(^"LightCuller") as LightCuller).root = new_map
+
+
 func _enter_tree() -> void:
 	current = self
 
