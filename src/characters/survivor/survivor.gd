@@ -7,6 +7,12 @@ extends Avatar3D
 ##   - `set_full_body()`: una animación para todo el cuerpo (rodar, caer al suelo, beber, morir)
 ## Los nombres de animación pasan por `clip_aliases` igual que en Avatar3D.
 
+## Lo que avanza cada animación de andar o correr (m/s), medido sobre este esqueleto siguiendo el pie apoyado.
+## La animación se reproduce a velocidad_real / esto: así los pies no patinan por el suelo.
+@export var strides := {"Walk": 0.92, "Jog_Fwd": 5.29, "Sprint": 7.76, "Crouch_Fwd": 0.71, "Running_A": 6.62,
+	"Running_Strafe_Left": 5.75, "Running_Strafe_Right": 5.55, "Walking_A": 1.22, "Walking_Backwards": 1.24,
+	"Zombie_Walk_Fwd": 1.05, "Walk_Carry": 0.63}
+
 @onready var animation_tree: AnimationTree = $AnimationTree
 
 var _legs := ""
@@ -19,6 +25,10 @@ func _ready() -> void:
 	# el árbol es un recurso compartido entre todas las copias de la escena: cada personaje necesita el suyo
 	animation_tree.tree_root = animation_tree.tree_root.duplicate(true)
 	animation_tree.active = true
+
+
+func stride(clip: String) -> float:
+	return strides.get(clip_aliases.get(clip, clip), 4.0)
 
 
 func set_legs(clip: String, speed: float = 1.0) -> void:

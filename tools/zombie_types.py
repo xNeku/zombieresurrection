@@ -13,7 +13,7 @@ for type_name, variant in TYPES.items():
     head = head.rstrip() + "\n" + "".join('[ext_resource type="%s" path="%s" id="%s"]\n' % (t, p, i) for t, p, i in [
         ("PackedScene", base + ".glb", "10_vat"), ("Texture2D", base + "_pos_hi.png", "11_hi"), ("Texture2D", base + "_pos_lo.png", "12_lo"), ("Texture2D", base + "_nrm.png", "13_nrm")]) + "\n"
     body = "\n".join(l for l in body.split("\n") if not re.match(r"^(layout|sheet|vat_\w+) = ", l))
-    clips = ", ".join('"%s": [%d, %d, %g, %s]' % (k, v[0], v[1], v[2], "true" if v[3] else "false") for k, v in data["clips"].items())
+    clips = ", ".join('"%s": [%d, %d, %g, %s, %g]' % (k, v[0], v[1], v[2], "true" if v[3] else "false", v[4] if len(v) > 4 else 0) for k, v in data["clips"].items())
     body = body.rstrip() + '\nvat_scene = ExtResource("10_vat")\nvat_pos_hi = ExtResource("11_hi")\nvat_pos_lo = ExtResource("12_lo")\nvat_normals = ExtResource("13_nrm")\n'
     body += "vat_min = Vector3(%g, %g, %g)\nvat_max = Vector3(%g, %g, %g)\nvat_clips = {%s}\n" % (*data["min"], *data["max"], clips)
     open(path, "w").write(head + "[resource]" + body)

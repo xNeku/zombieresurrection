@@ -951,6 +951,7 @@ func _animate() -> void:
 	match state:
 		State.DOWNED:
 			legs = "Crouch_Fwd" if speed > 0.2 else "Crouch_Idle"
+			legs_speed = clampf(speed / avatar.stride("Crouch_Fwd"), 0.4, 2.0) if speed > 0.2 else 1.0
 		State.DEAD:
 			legs = "Death01"
 			full = true
@@ -962,16 +963,20 @@ func _animate() -> void:
 				legs = "Roll"
 				full = true
 			elif speed > 0.4:
-				legs_speed = clampf(speed / 4.0, 0.6, 1.8)
+				var backwards := false
 				if absf(local_velocity.x) > absf(local_velocity.z) * 1.2:
 					legs = "Running_Strafe_Right" if local_velocity.x < 0.0 else "Running_Strafe_Left"
 				elif local_velocity.z < -0.2:
-					legs = "Walking_Backwards"
+					legs = "Jog_Fwd" # hacia atrás: la carrera al revés (la de andar hacia atrás es demasiado lenta)
+					backwards = true
 				elif sprinting:
 					legs = "Sprint"
-					legs_speed = 1.0
 				else:
 					legs = "Jog_Fwd"
+				# la animación avanza a la velocidad real del personaje: los pies no patinan
+				legs_speed = clampf(speed / avatar.stride(legs), 0.45, 2.2) * (-1.0 if backwards else 1.0)
+				if state == State.DOWNED:
+					legs_speed = 1.0
 	if _action_left <= 0.0 and _reload_left <= 0.0 and _fire_cooldown < -0.15 and not _upper_clip.begins_with("Jump"):
 		_upper_clip = _hold_clip("idle")
 		_upper_speed = 1.0

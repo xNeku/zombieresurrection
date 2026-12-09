@@ -16,67 +16,78 @@
    0,
    20,
    15.0,
-   true
+   true,
+   0.0
   ],
   "walk": [
    21,
    20,
    15.0,
-   true
+   true,
+   1.05
   ],
   "run": [
    42,
    14,
    15.0,
-   true
+   true,
+   5.29
   ],
   "attack": [
    57,
    27,
    15.0,
-   false
+   false,
+   0.0
   ],
   "hit": [
    84,
    5,
    15.0,
-   false
+   false,
+   0.0
   ],
   "death": [
    89,
    36,
    15.0,
-   false
+   false,
+   0.0
   ],
   "tear": [
    125,
    27,
    15.0,
-   true
+   true,
+   0.0
   ],
   "slam": [
    153,
    65,
    15.0,
-   false
+   false,
+   0.0
   ],
   "roar": [
    218,
    8,
    15.0,
-   false
+   false,
+   0.0
   ],
   "charge": [
    226,
    10,
    15.0,
-   true
+   true,
+   7.76
   ],
   "sprint": [
    237,
    10,
    15.0,
-   true
+   true,
+   7.76
   ]
  }
 }

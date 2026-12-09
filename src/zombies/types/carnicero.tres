@@ -35,4 +35,4 @@ vat_pos_lo = ExtResource("12_lo")
 vat_normals = ExtResource("13_nrm")
 vat_min = Vector3(-1.14552, -1.21827, -0.105389)
 vat_max = Vector3(0.870577, 1.77317, 1.96707)
-vat_clips = {"idle": [0, 20, 15, true], "walk": [21, 20, 15, true], "run": [42, 14, 15, true], "attack": [57, 27, 15, false], "hit": [84, 5, 15, false], "death": [89, 36, 15, false], "tear": [125, 27, 15, true], "slam": [153, 65, 15, false], "roar": [218, 8, 15, false], "charge": [226, 10, 15, true], "sprint": [237, 10, 15, true]}
+vat_clips = {"idle": [0, 20, 15, true, 0], "walk": [21, 20, 15, true, 1.05], "run": [42, 14, 15, true, 5.29], "attack": [57, 27, 15, false, 0], "hit": [84, 5, 15, false, 0], "death": [89, 36, 15, false, 0], "tear": [125, 27, 15, true, 0], "slam": [153, 65, 15, false, 0], "roar": [218, 8, 15, false, 0], "charge": [226, 10, 15, true, 7.76], "sprint": [237, 10, 15, true, 7.76]}

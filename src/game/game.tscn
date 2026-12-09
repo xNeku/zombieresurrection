@@ -83,6 +83,8 @@
 [ext_resource type="PackedScene" path="res://src/powerups/power_up.tscn" id="82_power_up"]
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="83_hud"]
 
+[ext_resource type="Script" path="res://src/game/light_culler.gd" id="90_culler"]
+
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.015, 0.012, 0.015, 1)
@@ -171,7 +173,7 @@ transform = Transform3D(-0.5736, 0, 0.8192, 0.6455, 0.6157, 0.452, -0.5043, 0.78
 light_color = Color(0.62, 0.62, 0.85, 1)
 light_energy = 1.8
 shadow_enabled = true
-directional_shadow_max_distance = 45
+directional_shadow_max_distance = 30
 directional_shadow_mode = 0
 
 [node name="Camera" type="Camera3D" parent="PixelView/World"]
@@ -263,6 +265,12 @@ shockwave_scene = ExtResource("21_shockwave")
 zombie_root = NodePath("../PixelView/World/Zombies")
 power_up_root = NodePath("../PixelView/World/PowerUps")
 
-[node name="HUD" parent="." instance=ExtResource("83_hud") node_paths=PackedStringArray("director")]
+[node name="HUD" parent="." instance=ExtResource("83_hud") node_paths=PackedStringArray("director", "light_culler")]
 unique_name_in_owner = true
 director = NodePath("../Director")
+light_culler = NodePath("../LightCuller")
+
+[node name="LightCuller" type="Node" parent="." node_paths=PackedStringArray("camera", "root")]
+script = ExtResource("90_culler")
+camera = NodePath("../PixelView/World/Camera")
+root = NodePath("../PixelView/World/Map")

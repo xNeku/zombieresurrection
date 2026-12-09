@@ -26,6 +26,9 @@ extends CanvasLayer
 @onready var game_over_label: Label = %GameOverLabel
 @onready var pause_menu: Control = %PauseMenu
 @onready var join_hint: Label = %JoinHint
+## Datos de rendimiento (F3): FPS, tiempos, dibujo, luces y zombis.
+@onready var debug_label: Label = %Debug
+@export var light_culler: LightCuller
 
 var _refresh := 0.0
 var _round_shown := -1
@@ -58,6 +61,8 @@ func pointer_over_ui() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_overlay"):
+		debug_label.visible = not debug_label.visible
 	if event.is_action_pressed(&"pause_menu") or (event is InputEventJoypadButton and event.pressed \
 			and (event as InputEventJoypadButton).button_index == JOY_BUTTON_START and pause_menu.visible):
 		pause_menu.visible = not pause_menu.visible
@@ -99,6 +104,13 @@ func _process(delta: float) -> void:
 		parts.append("CORRIENTE")
 	effects.text = "   ·   ".join(parts)
 	_update_scoreboard()
+	if debug_label.visible:
+		debug_label.text = "FPS %d   (%.1f ms)\nCPU proceso %.1f ms · física %.1f ms\nDibujo: %d llamadas · %d objetos · %dk triángulos\nLuces del mapa encendidas: %s\nZombis vivos: %d" % [
+			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000, str(light_culler.active_lights) if light_culler else "?",
+			director.alive_zombies().size()]
 	_update_boss()
 	_update_vote()
 	join_hint.visible = panels.get_child_count() < 4 and not Input.get_connected_joypads().is_empty()

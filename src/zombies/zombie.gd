@@ -301,7 +301,7 @@ func _think(delta: float) -> Vector3:
 				_enter(State.CHASE)
 		State.TO_BARRICADE:
 			move = _toward(barricade.outside.global_position)
-			_set_anim(&"walk", speed / 1.3)
+			_set_anim(&"walk", clampf(speed / type.stride(ZombieType.anim_index(&"walk")), 0.3, 3.0))
 			if _flat_distance(barricade.outside.global_position) < 0.5:
 				_enter(State.TEARING)
 		State.TEARING:
@@ -441,13 +441,10 @@ func _move_anim() -> StringName:
 	return &"run" if speed > 2.4 else &"walk"
 
 
+## La animación avanza a la misma velocidad que el zombi (sin patinar). Con el rugido del élite van más rápido.
 func _move_anim_speed() -> float:
-	match _move_anim():
-		&"walk":
-			return speed / 1.3
-		&"run":
-			return speed / 3.6
-	return speed / 5.0
+	var real := speed * (1.35 if _haste > 0.0 else 1.0)
+	return clampf(real / type.stride(ZombieType.anim_index(_move_anim())), 0.3, 3.0)
 
 
 func _attack() -> void:

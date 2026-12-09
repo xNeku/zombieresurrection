@@ -34,12 +34,14 @@ SKIN_TEXTURE_AVG = (0.8, 0.6, 0.5)
 BLOOD = (0.32, 0.02, 0.02)
 
 # Animaciones del juego -> animación de origen (las de `src/zombies/zombie_anims.tres`, mismo orden de nombres).
-# Se pueden cambiar con el Taller de animaciones; `speed` acelera la animación de origen.
+# Se pueden cambiar con el Taller de animaciones; `speed` acelera la animación de origen; `stride` = lo que avanza la
+# animación (m/s, medido siguiendo el pie apoyado; Zombie_Walk con su root motion): el juego la reproduce a
+# velocidad_del_zombi / stride para que los pies no patinen.
 CLIPS = [
-	("idle", "Zombie_Idle_Loop", True, 1.0), ("walk", "Zombie_Walk_Fwd_Loop", True, 1.0), ("run", "Jog_Fwd_Loop", True, 1.0),
-	("attack", "Zombie_Scratch", False, 1.0), ("hit", "Hit_Chest", False, 1.0), ("death", "Death01", False, 1.0),
-	("tear", "Zombie_Scratch", True, 1.0), ("slam", "Sword_Heavy_Combo", False, 1.0), ("roar", "Spell_Simple_Enter", False, 1.0),
-	("charge", "Sprint_Loop", True, 1.0), ("sprint", "Sprint_Loop", True, 1.0),
+	("idle", "Zombie_Idle_Loop", True, 1.0, 0.0), ("walk", "Zombie_Walk_Fwd_Loop", True, 1.0, 1.05), ("run", "Jog_Fwd_Loop", True, 1.0, 5.29),
+	("attack", "Zombie_Scratch", False, 1.0, 0.0), ("hit", "Hit_Chest", False, 1.0, 0.0), ("death", "Death01", False, 1.0, 0.0),
+	("tear", "Zombie_Scratch", True, 1.0, 0.0), ("slam", "Sword_Heavy_Combo", False, 1.0, 0.0), ("roar", "Spell_Simple_Enter", False, 1.0, 0.0),
+	("charge", "Sprint_Loop", True, 1.0, 7.76), ("sprint", "Sprint_Loop", True, 1.0, 7.76),
 ]
 
 # Variantes: piezas (archivo, color, sangre, mugre, dibujo) — los mismos colores que los .tres de los zombis 2D de antes.
@@ -164,7 +166,7 @@ def bake(name: str, spec: dict, rig, actions: dict) -> None:
 	scene = bpy.context.scene
 	fps_scene = scene.render.fps / scene.render.fps_base
 	rows_pos, rows_nrm, clips = [], [], {}
-	for clip_name, source, loop, speed in CLIPS:
+	for clip_name, source, loop, speed, stride in CLIPS:
 		action = actions[source]
 		rig.animation_data.action = action
 		if hasattr(action, "slots") and len(action.slots) > 0:
@@ -180,7 +182,7 @@ def bake(name: str, spec: dict, rig, actions: dict) -> None:
 			co, no = evaluate(obj)
 			rows_pos.append(co)
 			rows_nrm.append(no)
-		clips[clip_name] = [start, frames, FPS, loop]
+		clips[clip_name] = [start, frames, FPS, loop, stride * speed]
 	pos = np.stack(rows_pos)  # [filas, vértices, 3]
 	nrm = np.stack(rows_nrm)
 	lo, hi = pos.min(axis=(0, 1)), pos.max(axis=(0, 1))

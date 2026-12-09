@@ -98,6 +98,9 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
   Ambiente de noche: luna fría, luz cálida alrededor de cada jugador (radio de luz de Diablo), farolas, bidones con
   fuego, niebla en capas (`GroundFog`).
 - **Cámara**: ortográfica isométrica (45°, 30°), zoom con `zoom_default`/`zoom_max`.
+- **Sin patinar**: cada animación de andar/correr se reproduce a velocidad_real / lo que avanza la animación
+  (`Survivor.strides`, y `stride` en `CLIPS` de bake_zombies.py para los zombis), medido sobre el esqueleto siguiendo el
+  pie apoyado. Si cambias una animación de movimiento, mide su zancada.
 - **Personajes**: `Survivor` (Avatar3D con la Universal Animation Library retargeteada + AnimationTree que separa
   piernas y tronco: corre en una dirección y dispara en otra). Cuatro looks (`survivor_1..4.tscn`). Las armas se
   pegan a `GripR` (cañón hacia +Z del modelo).
@@ -132,7 +135,11 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
 - Dibujo: `ZombieRenderer` (un MultiMesh por tipo de zombi, VAT), `Gore` (3 MultiMesh), `BulletFX` (una malla).
 - Decoración estática dentro de un `StaticBatcher` (`Walls/Visual`, `Ground/Tiles`, `Nature`): el material va en la
   malla, no en `material_override` (si no, no se agrupa).
-- Pocas luces: el renderer Compatibility repite el dibujo por luz. Máximo 8 por objeto.
+- Pocas luces: el renderer Compatibility repite el dibujo por luz (máximo 8 por objeto). El `LightCuller` de
+  `game.tscn` solo enciende las `max_lights` luces (y las partículas) del mapa cercanas a la cámara; pon tantas como
+  quieras en el mapa, pero no subas `max_lights` sin medir.
+- **F3** en la partida enseña FPS, tiempos, llamadas de dibujo, triángulos, luces encendidas y zombis: pide esos
+  números antes de optimizar a ciegas.
 - Medir: `godot --headless --path . --fixed-fps 60 res://tests/perf_test.tscn -- --zombies=150` (frame real).
   Referencia en el contenedor de desarrollo: 150 zombis ≈ 2,9 ms, 300 ≈ 7 ms (CPU); ~350 llamadas de dibujo.
 

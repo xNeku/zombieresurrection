@@ -21,7 +21,7 @@ const ANIMS: Array[StringName] = [&"idle", &"walk", &"run", &"attack", &"hit", &
 @export var vat_normals: Texture2D
 @export var vat_min := Vector3.ZERO
 @export var vat_max := Vector3.ONE
-## Animación -> [primera fila, fotogramas, fotogramas por segundo, en bucle].
+## Animación -> [primera fila, fotogramas, fotogramas por segundo, en bucle, m/s que avanza (0 = en el sitio)].
 @export var vat_clips := {}
 
 @export_group("Vida")
@@ -68,6 +68,12 @@ static func anim_index(anim_name: StringName) -> int:
 func anim_length(index: int) -> float:
 	var clip: Array = vat_clips.get(String(ANIMS[index]), [0, 10, 15.0, true])
 	return float(clip[1]) / float(clip[2])
+
+
+## Lo que avanza una animación de andar o correr a velocidad 1 (m/s), ya con el tamaño del zombi.
+func stride(index: int) -> float:
+	var clip: Array = vat_clips.get(String(ANIMS[index]), [])
+	return (float(clip[4]) if clip.size() > 4 and float(clip[4]) > 0.0 else 1.0) * scale
 
 
 ## Fotograma (fila de la textura, con decimales para interpolar) de una animación en un momento.
