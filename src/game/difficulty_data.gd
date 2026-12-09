@@ -44,6 +44,17 @@ extends Resource
 @export var max_alive_per_round := 3
 @export var max_alive_cap := 150
 
+@export_group("Marea (rondas de horda)")
+## Cada cuántas rondas llega una marea (si no toca élite ni jefe). 0 = nunca.
+@export var tide_every := 7
+## Multiplica la cantidad de zombis de la ronda.
+@export var tide_count_factor := 8.0
+## Multiplica la vida: en la marea son muchos pero más flojos.
+@export var tide_health_factor := 0.45
+## Cuántos salen de golpe en cada tanda y máximo de vivos a la vez durante la marea.
+@export var tide_batch := 12
+@export var tide_max_alive := 2000
+
 @export_group("Botín")
 ## Cada cuántas rondas hay dinero extra para todos (para bebidas, armas y la Forja).
 @export var bonus_every := 5
@@ -56,10 +67,22 @@ func count(r: int, players: int) -> int:
 	n *= 1.0 + count_per_extra_player * (players - 1)
 	if r % 10 == 0:
 		n *= boss_round_factor
-	return roundi(n)
+	if is_tide(r):
+		n *= tide_count_factor
+	return mini(roundi(n), tide_max_alive * 3)
+
+
+## Ronda de marea: muchísimos zombis a la vez.
+func is_tide(r: int) -> bool:
+	return tide_every > 0 and r % tide_every == 0 and r % 5 != 0
 
 
 func health(r: int) -> float:
+	var h := _base_health(r)
+	return h * tide_health_factor if is_tide(r) else h
+
+
+func _base_health(r: int) -> float:
 	if r <= linear_until:
 		return health_start + health_per_round * (r - 1)
 	return (health_start + health_per_round * (linear_until - 1)) * pow(health_growth, r - linear_until)
@@ -81,11 +104,20 @@ func damage_multiplier(r: int) -> float:
 	return 1.0 + damage_growth * maxi(0, r - damage_growth_from)
 
 
+## Cuántos salen en cada tanda.
+func batch(r: int) -> int:
+	return tide_batch if is_tide(r) else 1
+
+
 func interval(r: int, players: int) -> float:
+	if is_tide(r):
+		return spawn_min
 	return maxf(spawn_min, spawn_interval * pow(spawn_decay, r - 1)) / (1.0 + 0.3 * (players - 1))
 
 
 func max_alive(r: int, players: int) -> int:
+	if is_tide(r):
+		return tide_max_alive
 	return mini(max_alive_cap, max_alive_base + max_alive_per_player * players + max_alive_per_round * r)
 
 

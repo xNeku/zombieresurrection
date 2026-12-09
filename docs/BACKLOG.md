@@ -35,7 +35,16 @@ Leyenda: `[ ]` pendiente · `[~]` en curso (pon tu nombre) · `[x]` hecho
 - [x] Universal Animation Library 2 (zombie walk/idle/scratch, deslizar, salto ninja, trepar, beber, lanzar...)
 - [x] Taller de animaciones (artefacto): elegir la animación de cada acción y retocarla
 
+## Hito 4: hordas de miles (hecho)
+
+- [x] `ZombieHorde`: zombis normales como datos (sin nodos), campo de flujo compartido, red por tandas comprimidas
+- [x] Renderer con recorte de pantalla y modelo ligero lejos; 2000 zombis ≈ 10-12 ms de CPU en el contenedor
+- [x] Rondas de Marea (cada 7): hasta 2000 vivos a la vez
+- [x] Solo se encienden las luces cercanas (`LightCuller`), F3 con datos, andar y correr sin patinar
+
 ## Pendiente
+
+- [ ] Medir la Marea en el PC y la tablet del dueño (F3) y ajustar `tide_*` y `detailed_max`
 
 - [ ] Aplicar en el juego lo elegido en el Taller de animaciones (supervivientes y zombis)
 - [ ] Mapa nuevo con principios de diseño de mapas de zombis por rondas (sala de inicio, cruce central, lava...)

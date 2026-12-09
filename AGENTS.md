@@ -26,8 +26,10 @@ Si cambias una convención, actualiza este archivo en el mismo commit.
   árboles de nodos, animaciones o UI por código en `_ready()`. El código **instancia** escenas.
 - Las animaciones viven en `AnimationPlayer`/`AnimationTree` dentro de la escena. Los números de balance viven en
   recursos (`WeaponData`, `PerkData`, `BuffData`, `ZombieType`, `PowerUpData`).
-- Excepción medida y documentada: los zombis no tienen malla propia; los dibuja `ZombieRenderer` (MultiMesh con su
-  modelo 3D horneado a VAT). El aspecto se edita en su `ZombieType` (.tres) y en `tools/blender/bake_zombies.py`.
+- Excepción medida y documentada: los zombis normales **no son nodos**. Viven como datos en `ZombieHorde` (arrays
+  empaquetados, uno por campo) y los dibuja `ZombieRenderer` (MultiMesh con su modelo 3D horneado a VAT). Es la única
+  forma de llegar a 2000 a la vez. El aspecto se edita en su `ZombieType` (.tres) y en `tools/blender/bake_zombies.py`.
+  Los élites y el jefe sí son nodos (`Zombie`, `Boss`).
 
 ## Estructura
 
@@ -46,7 +48,7 @@ src/
   characters/ Avatar3D, Survivor (AnimationTree piernas/tronco), zombie/ (modelo 3D + ZombiePoser), ropa (.tres)
   player/     Player, PlayerInput (teclado o mando concreto), GamepadBindings
   weapons/    WeaponData + un .tres por arma, WeaponCatalog, modelos (models/*.tscn)
-  zombies/    Zombie, Boss, ZombieType (.tres en types/), ZombieRenderer, ZombieNav, ZombieSpawn, hoja (layout)
+  zombies/    ZombieHorde (zombis normales como datos), Zombie y Boss (élites y jefe, nodos), ZombieType (.tres en types/), ZombieRenderer, ZombieNav, ZombieSpawn, hoja (layout)
   interact/   Interactable y sus tipos: BuyDoor, WallWeapon, PerkMachine, PowerSwitch, MysteryBox, UpgradeForge,
               Barricade, ReviveSpot
   perks/ buffs/ (+ team/) powerups/   datos de bebidas, bufos y potenciadores
@@ -75,10 +77,12 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
 2. **Coop local**: un peer puede tener varios jugadores (mando: START para unirse). Nodo "peer_índice" ("1_0", "1_1").
    Cada uno lee su `PlayerInput` (teclado+ratón o un mando concreto). La cámara (`GroupCamera3D`) encuadra a todos los
    del ordenador y no deja que se separen más de la pantalla (`leash`).
-3. **Zombis**: solo el host simula. Los crea `RoundDirector._spawn_zombie` (RPC a todos, mismo nombre "Z<id>") y su
-   estado viaja **en bloque** en `_sync_zombies` (todos en un mensaje, 10 por segundo). No uses un
-   MultiplayerSynchronizer por zombi.
-4. **Daño**: lo calcula quien dispara (balas al instante, raycast) y llama a `Zombie.request_hit()`, que lo reenvía al
+3. **Zombis**: solo el host simula. Los normales los crea `ZombieHorde.spawn` y todo viaja **por tandas**: altas,
+   muertes y golpes en lotes (`_spawn_batch`, `_death_batch`, `_hit_batch`) y la posición comprimida (11 bytes por
+   zombi, `_sync_batch`, 10 veces por segundo, en paquetes de 110). Cada hueco lleva un contador `gen` para no confundir
+   un zombi muerto con el siguiente que ocupa su hueco. Élites y jefe: `RoundDirector._spawn_zombie` (nodo "Z<id>") y
+   `_sync_zombies`. Nunca un MultiplayerSynchronizer por zombi.
+4. **Daño**: lo calcula quien dispara (balas al instante, raycast) y llama a `ZombieHorde.request_hit()` (o `Zombie.request_hit()` en élites y jefe), que lo reenvía al
    host si hace falta. El daño a jugadores lo manda el host con `Player.take_damage.rpc_id(dueño)`. Puntos:
    `Player.add_points.rpc_id(dueño)`.
 5. **Compras**: el jugador paga en su ordenador (`Interactable.interact`) y pide al host el cambio del mundo
@@ -120,19 +124,24 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
 - **Bufos**: `BuffData` (rareza, estadísticas). Normales en `src/buffs/`, míticos en `src/buffs/mythic/` (tras el jefe),
   de grupo en `src/buffs/team/`. Las claves de estadística y su texto están en `BuffData.STAT_TEXT`; una nueva necesita
   también su efecto en `Player` (busca `stat("...")`). Se eligen en el `OfferPanel` (lado derecho, no para el juego).
-- **IA de trenes**: `RoundDirector` guarda el rastro de cada jugador (`trail`), el zombi sigue la miga más reciente que
-  ve (`visible_crumb`), gira con `turn_rate` y acelera cerca (`lunge_*`). Los perdidos lejos se reciclan (`recycle`).
+- **IA de trenes**: la horda sigue un **campo de flujo** compartido (`ZombieNav.flow_*`, un BFS desde los jugadores que
+  se rehace poco a poco cada frame): un solo cálculo vale para 2000 zombis. Giran con `turn_rate`, se separan con una
+  rejilla espacial y se reciclan si se pierden lejos. Élites y jefe siguen el rastro de migas (`trail`, `visible_crumb`).
 - **Dificultad**: `src/game/difficulty_normal.tres` (`DifficultyData`): cantidad, vida, velocidad, daño, ritmo, botín.
 - **Rondas** (`RoundDirector`): número y vida de zombis por ronda, % que corren y esprintan (sube con las rondas),
-  élite en las 5, 15, 25..., jefe en las 10, 20... Al acabar cada ronda, 3 bufos a elegir por jugador; cada 5, votación
+  élite en las 5, 15, 25..., jefe en las 10, 20... **Marea** cada `tide_every` rondas (7, 14, 21... si no toca élite ni
+  jefe): `tide_count_factor` veces más zombis, más flojos, saliendo por tandas, hasta `tide_max_alive` (2000) vivos.
+  Al acabar cada ronda, 3 bufos a elegir por jugador; cada 5, votación
   de un bufo de grupo.
 
 ## Rendimiento (cientos de zombis)
 
-- Zombis **sin física de movimiento**: se deslizan por la rejilla de `ZombieNav`; la separación entre ellos la calcula
-  el director con una rejilla espacial (un tercio por frame). Piensan cada `think_interval` (0,1 s; lejos, 0,3 s).
-  Siguen siendo cuerpos (capa 3) para las balas y para bloquear al jugador.
-- Dibujo: `ZombieRenderer` (un MultiMesh por tipo de zombi, VAT), `Gore` (3 MultiMesh), `BulletFX` (una malla).
+- Zombis normales **sin nodos ni física**: datos en `ZombieHorde` que se deslizan por la rejilla de `ZombieNav`. Las balas
+  los encuentran con `horde.raycast`, las explosiones y golpes cuerpo a cuerpo con `horde.query_circle` (rejilla
+  espacial). Piensan cada `think_interval`. Si añades algo que toca zombis, úsalo con la horda **y** con los nodos
+  (`director.zombies`: élites y jefe).
+- Dibujo: `ZombieRenderer` (por tipo de zombi, un MultiMesh con el modelo completo cerca de la cámara y otro ligero sin
+  sombra para el resto; solo lo que cabe en pantalla), `Gore` (3 MultiMesh), `BulletFX` (una malla).
 - Decoración estática dentro de un `StaticBatcher` (`Walls/Visual`, `Ground/Tiles`, `Nature`): el material va en la
   malla, no en `material_override` (si no, no se agrupa).
 - Pocas luces: el renderer Compatibility repite el dibujo por luz (máximo 8 por objeto). El `LightCuller` de
@@ -140,8 +149,8 @@ En solo se usa un `OfflineMultiplayerPeer` (eres el peer 1 y mandas sobre todo).
   quieras en el mapa, pero no subas `max_lights` sin medir.
 - **F3** en la partida enseña FPS, tiempos, llamadas de dibujo, triángulos, luces encendidas y zombis: pide esos
   números antes de optimizar a ciegas.
-- Medir: `godot --headless --path . --fixed-fps 60 res://tests/perf_test.tscn -- --zombies=150` (frame real).
-  Referencia en el contenedor de desarrollo: 150 zombis ≈ 2,9 ms, 300 ≈ 7 ms (CPU); ~350 llamadas de dibujo.
+- Medir: `godot --headless --path . --fixed-fps 60 res://tests/perf_test.tscn -- --zombies=2000` (frame real).
+  Referencia en el contenedor de desarrollo (lento): 500 zombis ≈ 4,3 ms, 1000 ≈ 5,8 ms, 2000 ≈ 10-12 ms (CPU).
 
 ## Verificar antes de hacer commit
 
@@ -153,7 +162,8 @@ godot --headless --path . res://tests/net_test.tscn -- --role=client --port=7795
 ```
 
 Capturas para revisar el aspecto: `xvfb-run godot --path . --rendering-driver opengl3 --resolution 960x540
-res://tools/capture/capture.tscn -- --out=/ruta/foto.png --zombies=40`
+res://tools/capture/capture.tscn -- --out=/ruta/foto.png --zombies=40` (`--round=7 --start=1` empieza esa ronda de
+verdad, p. ej. para ver una marea)
 
 ## Git
 

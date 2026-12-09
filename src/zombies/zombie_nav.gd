@@ -91,3 +91,107 @@ func _nearest_free(c: Vector2i) -> Vector2i:
 				if astar.is_in_boundsv(n) and not astar.is_point_solid(n):
 					return n
 	return Vector2i(-1, -1)
+
+
+# --- Campo de rumbos (para la horda) ----------------------------------------
+## Un único "mapa de distancias" a los jugadores para TODOS los zombis: cada casilla sabe a cuántos pasos está el
+## jugador más cercano, y el zombi va a la casilla vecina con menos. Cuesta lo mismo con 20 que con 2000 zombis.
+## Se recalcula por tandas (`flow_step`, unas cuantas casillas por frame) para no dar tirones.
+
+var flow := PackedInt32Array() ## distancias del último campo terminado (-1 = no se llega)
+var _building := PackedInt32Array()
+var _queue := PackedInt32Array()
+var _queue_head := 0
+var _width := 0
+var _height := 0
+var _flow_ready := false
+
+
+func _flow_init() -> void:
+	_width = astar.region.size.x
+	_height = astar.region.size.y
+	flow.resize(_width * _height)
+	flow.fill(-1)
+	_building.resize(_width * _height)
+
+
+## Empieza un campo nuevo desde estos puntos (los jugadores vivos).
+func flow_start(sources: Array[Vector3]) -> void:
+	if _width == 0:
+		_flow_init()
+	_building.fill(-1)
+	_queue.clear()
+	_queue_head = 0
+	for p in sources:
+		var c := to_cell(p)
+		if astar.is_in_boundsv(c):
+			var i := c.y * _width + c.x
+			if _building[i] < 0:
+				_building[i] = 0
+				_queue.append(i)
+
+
+## Avanza el cálculo `budget` casillas. Devuelve true al terminar (el campo nuevo pasa a `flow`).
+func flow_step(budget: int) -> bool:
+	if _width == 0:
+		return true # todavía no hay campo: que empiece uno
+	var w := _width
+	var h := _height
+	var n := 0
+	while _queue_head < _queue.size() and n < budget:
+		n += 1
+		var i := _queue[_queue_head]
+		_queue_head += 1
+		var d := _building[i] + 1
+		var x := i % w
+		var y := i / w
+		if x > 0: _visit(i - 1, d)
+		if x < w - 1: _visit(i + 1, d)
+		if y > 0: _visit(i - w, d)
+		if y < h - 1: _visit(i + w, d)
+	if _queue_head >= _queue.size():
+		var done := flow
+		flow = _building
+		_building = done
+		_flow_ready = true
+		return true
+	return false
+
+
+func _visit(i: int, d: int) -> void:
+	if _building[i] < 0 and not astar.is_point_solid(Vector2i(i % _width, i / _width)):
+		_building[i] = d
+		_queue.append(i)
+
+
+## Dirección (x, z) hacia el jugador más cercano desde `p` según el campo, o Vector2.ZERO si no se sabe.
+func flow_dir(x: float, z: float) -> Vector2:
+	if not _flow_ready:
+		return Vector2.ZERO
+	var cx := floori((x - _origin.x) / cell)
+	var cy := floori((z - _origin.y) / cell)
+	if cx < 1 or cy < 1 or cx >= _width - 1 or cy >= _height - 1:
+		return Vector2.ZERO
+	var i := cy * _width + cx
+	var best := flow[i]
+	if best < 0:
+		best = 1 << 30
+	var bx := 0
+	var by := 0
+	# las 8 vecinas: la de menos pasos (en diagonal solo si las dos rectas están libres, para no cortar esquinas)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if dx == 0 and dy == 0:
+				continue
+			var j := i + dy * _width + dx
+			var v := flow[j]
+			if v < 0 or v >= best:
+				continue
+			if dx != 0 and dy != 0 and (flow[i + dx] < 0 or flow[i + dy * _width] < 0):
+				continue
+			best = v
+			bx = dx
+			by = dy
+	if bx == 0 and by == 0:
+		return Vector2.ZERO
+	return Vector2(bx, by).normalized()

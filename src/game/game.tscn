@@ -85,6 +85,8 @@
 
 [ext_resource type="Script" path="res://src/game/light_culler.gd" id="90_culler"]
 
+[ext_resource type="Script" path="res://src/zombies/zombie_horde.gd" id="91_horde"]
+
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.015, 0.012, 0.015, 1)
@@ -210,9 +212,11 @@ unique_name_in_owner = true
 script = ExtResource("12_bullet_fx")
 material_override = SubResource("ShaderMaterial_5")
 
-[node name="ZombieRenderer" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("director")]
+[node name="ZombieRenderer" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("director", "horde", "camera")]
 script = ExtResource("14_zombie_ren")
 director = NodePath("../../../Director")
+horde = NodePath("../../../Horde")
+camera = NodePath("../Camera")
 vat_material = SubResource("ShaderMaterial_6")
 
 [node name="GroundFog" type="Node3D" parent="PixelView/World" node_paths=PackedStringArray("camera")]
@@ -246,7 +250,7 @@ unique_name_in_owner = true
 spawn_path = NodePath("../PixelView/World/Players")
 spawn_limit = 8
 
-[node name="Director" type="Node" parent="." node_paths=PackedStringArray("zombie_root", "power_up_root")]
+[node name="Director" type="Node" parent="." node_paths=PackedStringArray("zombie_root", "power_up_root", "horde")]
 unique_name_in_owner = true
 script = ExtResource("27_round_dire")
 zombie_scene = ExtResource("28_zombie")
@@ -263,6 +267,7 @@ power_up_scene = ExtResource("82_power_up")
 telegraph_scene = ExtResource("20_telegraph")
 shockwave_scene = ExtResource("21_shockwave")
 zombie_root = NodePath("../PixelView/World/Zombies")
+horde = NodePath("../Horde")
 power_up_root = NodePath("../PixelView/World/PowerUps")
 
 [node name="HUD" parent="." instance=ExtResource("83_hud") node_paths=PackedStringArray("director", "light_culler")]
@@ -274,3 +279,8 @@ light_culler = NodePath("../LightCuller")
 script = ExtResource("90_culler")
 camera = NodePath("../PixelView/World/Camera")
 root = NodePath("../PixelView/World/Map")
+
+[node name="Horde" type="Node" parent="." node_paths=PackedStringArray("director")]
+unique_name_in_owner = true
+script = ExtResource("91_horde")
+director = NodePath("../Director")

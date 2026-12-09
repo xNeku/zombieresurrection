@@ -21,36 +21,41 @@ func _ready() -> void:
 	# ronda 1: salen zombis
 	await _seconds(4.0)
 	_check(game.director.round_number == 1, "empieza la ronda 1 (ronda %d)" % game.director.round_number)
-	_check(not game.director.alive_zombies().is_empty(), "salen zombis")
-	# disparar a un zombi que está delante
-	var zombie := game.director.alive_zombies()[0]
-	zombie.global_position = player.global_position + Vector3(0, 0, -4)
-	zombie.state = Zombie.State.CHASE
-	zombie.rise = 0.0
-	await _frames(2)
-	player.aim_dir = Vector3(0, 0, -1)
-	var before := zombie.health
+	var horde := game.horde
+	_check(horde.count > 0, "salen zombis (%d)" % horde.count)
+	# disparar a un zombi que está delante (la horda: sin nodos)
+	var slot := horde.active[0]
+	var before := horde.health[slot]
 	for i in 8:
-		if not is_instance_valid(zombie) or not zombie.is_alive():
+		if not horde.is_alive(slot):
 			break
-		zombie.global_position = player.global_position + Vector3(0, 0, -4)
+		horde.px[slot] = player.global_position.x
+		horde.pz[slot] = player.global_position.z - 4.0
+		horde.state[slot] = ZombieHorde.State.CHASE
+		await _frames(1)
 		player._fire_cooldown = 0.0
 		player.aim_dir = Vector3(0, 0, -1)
 		player._shoot(player.current_weapon())
 		await _frames(1)
-	_check(not is_instance_valid(zombie) or zombie.health < before, "las balas hacen daño")
+	_check(not horde.is_alive(slot) or horde.health[slot] < before, "las balas hacen daño")
 	_check(player.points > 500, "dar a zombis da puntos (%d)" % player.points)
 	# cuchillo
-	var other := game.director.alive_zombies()[0] if not game.director.alive_zombies().is_empty() else null
-	if other:
-		other.global_position = player.global_position + Vector3(0, 0, -1.2)
-		other.rise = 0.0
-		await _frames(2)
-		var hp := other.health
-		player.aim_dir = Vector3(0, 0, -1)
-		player._melee()
-		await _frames(1)
-		_check(not is_instance_valid(other) or other.health < hp, "el cuchillo hace daño")
+	await _seconds(1.0)
+	if horde.count > 0:
+		var other := -1
+		for k in horde.active.size():
+			if horde.is_alive(horde.active[k]):
+				other = horde.active[k]
+				break
+		if other >= 0:
+			horde.px[other] = player.global_position.x
+			horde.pz[other] = player.global_position.z - 1.2
+			await _frames(2) # la horda recoloca su rejilla al empezar su frame
+			var hp := horde.health[other]
+			player.aim_dir = Vector3(0, 0, -1)
+			player._melee()
+			await _frames(1)
+			_check(not horde.is_alive(other) or horde.health[other] < hp, "el cuchillo hace daño")
 	# comprar una puerta
 	player.points = 20000
 	var door := game.map.get_node("Interact/Door1") as BuyDoor
@@ -114,6 +119,8 @@ func _ready() -> void:
 	await _seconds(2.0)
 	# caer y morir: fin de partida en solo (sin Segundo Aliento)
 	player.perks.clear()
+	player.buffs.clear() # sin bufos al azar que den autorrevivir
+	player._phoenix = 0
 	player._recompute_stats()
 	player._invulnerable = 0.0
 	player.take_damage(9999.0, player.global_position)

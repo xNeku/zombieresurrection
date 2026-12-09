@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000, str(light_culler.active_lights) if light_culler else "?",
-			director.alive_zombies().size()]
+			director.alive_count()]
 	_update_boss()
 	_update_vote()
 	join_hint.visible = panels.get_child_count() < 4 and not Input.get_connected_joypads().is_empty()

@@ -21,6 +21,13 @@ const ANIMS: Array[StringName] = [&"idle", &"walk", &"run", &"attack", &"hit", &
 @export var vat_normals: Texture2D
 @export var vat_min := Vector3.ZERO
 @export var vat_max := Vector3.ONE
+## Versión ligera (LOD) para los lejanos o cuando hay muchos: mismas filas de animación.
+@export var vat_lod_scene: PackedScene
+@export var vat_lod_pos_hi: Texture2D
+@export var vat_lod_pos_lo: Texture2D
+@export var vat_lod_normals: Texture2D
+@export var vat_lod_min := Vector3.ZERO
+@export var vat_lod_max := Vector3.ONE
 ## Animación -> [primera fila, fotogramas, fotogramas por segundo, en bucle, m/s que avanza (0 = en el sitio)].
 @export var vat_clips := {}
 

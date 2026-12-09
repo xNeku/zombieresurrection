@@ -24,17 +24,16 @@ func _ready() -> void:
 	player.health = player.health_max
 	game.director.round_number = int(args.round) - 1
 	game.director._timer = 0.1
+	if args.has("start"): # empieza esa ronda de verdad (cantidad, vida, marea...)
+		game.director._begin_round()
 	await get_tree().create_timer(0.5).timeout
 	for i in int(args.zombies):
 		var ring := args.has("ring")
 		var angle := (TAU * i / int(args.zombies)) if ring else randf() * TAU
 		var p := player.global_position + Vector3(cos(angle), 0, sin(angle)) * (5.0 if ring else randf_range(4.0, 11.0))
-		game.director._spawn_zombie(9000 + i, randi() % 3, p, 99999.0, randf_range(1.0, 3.5), NodePath())
-	for z in game.director.alive_zombies():
-		z.rise = 0.0
-		z.state = Zombie.State.CHASE
+		game.horde.spawn(randi() % 3, p, 99999.0, randf_range(1.0, 3.5), -1)
 	if int(args.zombies) > 0 and not args.has("ring"):
-		game.director._spawn_zombie(8999, 3, player.global_position + Vector3(6, 0, -6), 99999.0, 2.0, NodePath())
+		game.director._spawn_zombie(8999, 3, player.global_position + Vector3(6, 0, -6), 99999.0, 2.0, NodePath()) # élite (nodo)
 	if args.has("offer"):
 		var pool: Array[BuffData] = game.director.mythic_buff_pool if args.offer == "mythic" else game.director.buff_pool
 		player.offer_buffs(game.director._pick_buffs(pool, player.buffs, 3))

@@ -21,6 +21,7 @@ static var current: Game
 @onready var map: GameMap = %Map
 @onready var players_root: Node3D = %Players
 @onready var director: RoundDirector = %Director
+@onready var horde: ZombieHorde = %Horde
 @onready var gore: Gore = %Gore
 @onready var bullets: BulletFX = %Bullets
 @onready var fx_root: Node3D = %FX
@@ -42,6 +43,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	spawner.spawn_function = _spawn_player
+	horde.setup(director.zombie_types, map) # en todos: los clientes también llevan la horda (para dibujarla)
 	if Net.start() != OK:
 		return
 	if multiplayer.is_server():

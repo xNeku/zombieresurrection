@@ -5,6 +5,10 @@
 [ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_b_pos_hi.png" id="11_hi"]
 [ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_b_pos_lo.png" id="12_lo"]
 [ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_b_nrm.png" id="13_nrm"]
+[ext_resource type="PackedScene" path="res://assets/models/zombies/zombie_b_lod.glb" id="14_lod"]
+[ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_b_lod_pos_hi.png" id="15_lhi"]
+[ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_b_lod_pos_lo.png" id="16_llo"]
+[ext_resource type="Texture2D" path="res://assets/models/zombies/zombie_b_lod_nrm.png" id="17_lnrm"]
 
 [resource]
 script = ExtResource("1_script")
@@ -20,3 +24,9 @@ vat_normals = ExtResource("13_nrm")
 vat_min = Vector3(-1.14552, -1.21827, -0.105389)
 vat_max = Vector3(0.870577, 1.77317, 1.96707)
 vat_clips = {"idle": [0, 20, 15, true, 0], "walk": [21, 20, 15, true, 1.05], "run": [42, 14, 15, true, 5.29], "attack": [57, 27, 15, false, 0], "hit": [84, 5, 15, false, 0], "death": [89, 36, 15, false, 0], "tear": [125, 27, 15, true, 0], "slam": [153, 65, 15, false, 0], "roar": [218, 8, 15, false, 0], "charge": [226, 10, 15, true, 7.76], "sprint": [237, 10, 15, true, 7.76]}
+vat_lod_scene = ExtResource("14_lod")
+vat_lod_pos_hi = ExtResource("15_lhi")
+vat_lod_pos_lo = ExtResource("16_llo")
+vat_lod_normals = ExtResource("17_lnrm")
+vat_lod_min = Vector3(-1.11946, -1.1955, -0.0987217)
+vat_lod_max = Vector3(0.868822, 1.77095, 1.96561)

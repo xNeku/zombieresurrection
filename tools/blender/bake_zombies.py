@@ -30,6 +30,8 @@ CLOTHES = os.path.join(ROOT, "assets/models/survivors/")
 OUT = os.path.join(ROOT, "assets/models/zombies/")
 FPS = 15.0
 TARGET_VERTS = 1800
+## Versión ligera para los zombis lejanos o cuando hay muchos (LOD): mismas animaciones, muchos menos vértices.
+LOD_VERTS = 500
 SKIN_TEXTURE_AVG = (0.8, 0.6, 0.5)
 BLOOD = (0.32, 0.02, 0.02)
 
@@ -105,7 +107,7 @@ def set_colors(obj, func) -> None:
 		col.data[i].color = func(values[i])
 
 
-def build(name: str, spec: dict, rig):
+def build(name: str, spec: dict, rig, target: int):
 	parts = []
 	skin = tuple(spec["skin"][i] * SKIN_TEXTURE_AVG[i] for i in range(3))
 	for o in import_into(CLOTHES + "body_zombie.glb", rig):
@@ -142,7 +144,7 @@ def build(name: str, spec: dict, rig):
 	obj.name = name
 	verts = len(obj.data.vertices)
 	dec = obj.modifiers.new("Decimate", "DECIMATE")
-	dec.ratio = min(1.0, TARGET_VERTS / verts)
+	dec.ratio = min(1.0, target / verts)
 	while obj.modifiers[0] != dec:
 		bpy.ops.object.modifier_move_up(modifier=dec.name)
 	return obj
@@ -161,8 +163,8 @@ def evaluate(obj):
 	return co.reshape(n, 3), no.reshape(n, 3)
 
 
-def bake(name: str, spec: dict, rig, actions: dict) -> None:
-	obj = build(name, spec, rig)
+def bake(name: str, spec: dict, rig, actions: dict, target: int) -> None:
+	obj = build(name, spec, rig, target)
 	scene = bpy.context.scene
 	fps_scene = scene.render.fps / scene.render.fps_base
 	rows_pos, rows_nrm, clips = [], [], {}
@@ -250,5 +252,6 @@ if __name__ == "__main__":
 	only = sys.argv[1:]
 	for variant, spec in VARIANTS.items():
 		if not only or variant in only:
-			bake(variant, spec, rig, actions)
+			bake(variant, spec, rig, actions, TARGET_VERTS)
+			bake(variant + "_lod", spec, rig, actions, LOD_VERTS)
 	sys.exit(0)

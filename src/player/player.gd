@@ -275,10 +275,16 @@ func _aim() -> void:
 func _assist(dir: Vector3) -> Vector3:
 	var best := dir.normalized()
 	var best_angle := deg_to_rad(aim_assist_degrees)
+	var points := PackedVector3Array()
+	var horde := Game.current.horde
+	for i in horde.query_circle(global_position, 22.0):
+		points.append(horde.position_of(i))
 	for zombie in Game.current.director.alive_zombies():
-		var to := zombie.global_position - global_position
+		points.append(zombie.global_position)
+	for p in points:
+		var to := p - global_position
 		to.y = 0.0
-		if to.length() > 22.0:
+		if to.length() > 22.0 or to.length() < 0.1:
 			continue
 		var angle := to.normalized().angle_to(dir.normalized())
 		if angle < best_angle:
@@ -441,30 +447,41 @@ func _shoot(slot: WeaponSlot) -> void:
 		var dir := aim_dir.rotated(Vector3.UP, randf_range(-spread, spread) + extra_spread)
 		var to := origin + dir * slot.data.max_range
 		var exclude: Array[RID] = [get_rid()]
+		var skip := PackedInt32Array()
 		var damage := slot.damage() * (1.0 + stat("damage")) * (1.0 + stat("frenzy") * _frenzy)
 		var end := to
+		var horde := Game.current.horde
 		for hit_index in pierce + 1:
-			var query := PhysicsRayQueryParameters3D.create(origin, to, 1 | 4, exclude)
-			var hit := space.intersect_ray(query)
-			if hit.is_empty():
-				break
-			end = hit.position
-			var zombie := hit.collider as Zombie
-			if zombie == null:
-				Game.current.gore.sparks(hit.position, hit.normal)
-				break
+			# pared o élite/jefe (física) y, antes que eso, el zombi de la horda más cercano en la línea
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, to, 1 | 4, exclude))
+			var wall := origin.distance_to(hit.position) if not hit.is_empty() else slot.data.max_range
+			var in_horde: Array = horde.raycast(origin, dir, wall, skip)
 			var crit := randf() < 0.05 + stat("crit_chance")
 			var flags := Zombie.HIT_BULLET | (Zombie.HIT_CRIT if crit else 0) | (Zombie.HIT_FIRE if randf() < stat("burn") else 0)
-			zombie.request_hit(damage * (2.0 if crit else 1.0), name, dir, slot.data.knockback, flags)
+			var at := Vector3.ZERO
+			var slot_hit: int = in_horde[0]
+			if slot_hit >= 0:
+				at = origin + dir * float(in_horde[1])
+				horde.request_hit(slot_hit, damage * (2.0 if crit else 1.0), name, dir, slot.data.knockback, flags)
+				skip.append(slot_hit)
+			elif not hit.is_empty() and hit.collider is Zombie:
+				at = hit.position
+				(hit.collider as Zombie).request_hit(damage * (2.0 if crit else 1.0), name, dir, slot.data.knockback, flags)
+				exclude.append((hit.collider as Zombie).get_rid())
+			else:
+				if not hit.is_empty():
+					end = hit.position
+					Game.current.gore.sparks(hit.position, hit.normal)
+				break
+			end = at
 			any_crit = any_crit or crit
 			if crit and stat("crit_explode") > 0.0:
-				blast(hit.position, 2.2, damage * 1.5, false)
+				blast(at, 2.2, damage * 1.5, false)
 			if randf() < stat("ricochet"):
-				var bounce := _ricochet(hit.position, zombie, damage * 0.7)
+				var bounce := _ricochet(at, slot_hit, damage * 0.7)
 				if bounce != Vector3.INF:
 					ends.append(bounce)
-					Game.current.bullets.add(hit.position, PackedVector3Array([bounce]), color, slot.data.tracer_width)
-			exclude.append(zombie.get_rid())
+					Game.current.bullets.add(at, PackedVector3Array([bounce]), color, slot.data.tracer_width)
 			damage *= 0.75
 		ends.append(end)
 	if any_crit:
@@ -476,18 +493,19 @@ func _shoot(slot: WeaponSlot) -> void:
 
 
 ## Rebote: la bala salta al zombi más cercano (que no sea el golpeado). Devuelve dónde acaba o INF.
-func _ricochet(from: Vector3, skip: Zombie, damage: float) -> Vector3:
-	var best: Zombie = null
+func _ricochet(from: Vector3, skip: int, damage: float) -> Vector3:
+	var horde := Game.current.horde
+	var best := -1
 	var best_distance := 81.0
-	for other in Game.current.director.alive_zombies():
-		var d := other.global_position.distance_squared_to(from)
-		if other != skip and d < best_distance:
+	for i in horde.query_circle(from, 9.0):
+		var d := horde.position_of(i).distance_squared_to(from)
+		if i != skip and d < best_distance and d > 0.04:
 			best_distance = d
-			best = other
-	if best == null:
+			best = i
+	if best < 0:
 		return Vector3.INF
-	var to := best.global_position + Vector3(0, 1.1, 0)
-	best.request_hit(damage, name, (to - from).normalized(), 0.3, Zombie.HIT_BULLET)
+	var to := horde.position_of(best) + Vector3(0, 1.1, 0)
+	horde.request_hit(best, damage, name, (to - from).normalized(), 0.3, Zombie.HIT_BULLET)
 	return to
 
 
@@ -623,15 +641,24 @@ func _melee() -> void:
 	_play_upper("1H_Melee_Attack_Stab", 1.8, true)
 	var damage := melee_damage * (1.0 + stat("melee_damage"))
 	var hits := 0
-	for zombie in Game.current.director.alive_zombies():
-		var to := zombie.global_position - global_position
+	var arc := deg_to_rad(melee_arc_degrees * 0.5)
+	var horde := Game.current.horde
+	for i in horde.query_circle(global_position, melee_range + 0.5):
+		var to := horde.position_of(i) - global_position
 		to.y = 0.0
-		if to.length() > melee_range + zombie.type.radius or to.normalized().angle_to(aim_dir) > deg_to_rad(melee_arc_degrees * 0.5):
+		if to.length() > 0.05 and to.normalized().angle_to(aim_dir) > arc:
 			continue
-		zombie.request_hit(damage, name, to.normalized(), 1.2, Zombie.HIT_MELEE)
+		horde.request_hit(i, damage, name, to.normalized(), 1.2, Zombie.HIT_MELEE)
 		hits += 1
 		if hits >= 3:
 			break
+	for zombie in Game.current.director.alive_zombies():
+		var to := zombie.global_position - global_position
+		to.y = 0.0
+		if hits >= 3 or to.length() > melee_range + zombie.type.radius * zombie.type.scale or to.normalized().angle_to(aim_dir) > arc:
+			continue
+		zombie.request_hit(damage, name, to.normalized(), 1.2, Zombie.HIT_MELEE)
+		hits += 1
 	if hits > 0:
 		Events.hitstop_requested.emit(0.04)
 		Events.camera_shake_requested.emit(0.12, 0.1)
@@ -660,6 +687,12 @@ func _throw_grenade() -> void:
 
 ## Explosión de este jugador (granadas, lanzagranadas, bufos): daña a los zombis cercanos y se ve en todos.
 func blast(at: Vector3, radius: float, damage: float, hurts_self: bool) -> void:
+	var horde := Game.current.horde
+	for i in horde.query_circle(at, radius):
+		var to := horde.position_of(i) - at
+		to.y = 0.0
+		var falloff := 1.0 - 0.5 * clampf(to.length() / radius, 0.0, 1.0)
+		horde.request_hit(i, damage * falloff * (1.0 + stat("damage")), name, to.normalized(), 3.0, Zombie.HIT_EXPLOSION)
 	for zombie: Zombie in Game.current.director.alive_zombies().duplicate():
 		var to := zombie.global_position - at
 		to.y = 0.0

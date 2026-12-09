@@ -53,28 +53,31 @@ func _client(game: Game) -> void:
 		_fail("no aparece mi jugador")
 		return
 	print("  ok   mi jugador y el del host")
+	var horde := game.horde
 	for i in 150:
 		await get_tree().create_timer(0.1).timeout
-		if not game.director.alive_zombies().is_empty():
+		if horde.count > 0:
 			break
-	if game.director.alive_zombies().is_empty():
+	if horde.count == 0:
 		_fail("no llegan zombis")
 		return
-	print("  ok   llegan los zombis del host (%d)" % game.director.alive_zombies().size())
-	var zombie := game.director.alive_zombies()[0]
-	var start := zombie.global_position
-	await get_tree().create_timer(2.0).timeout
-	if is_instance_valid(zombie) and zombie.global_position.distance_to(start) < 0.05 and zombie.rise <= 0.0:
+	print("  ok   llegan los zombis del host (%d)" % horde.count)
+	var slot := horde.active[0]
+	var start := horde.position_of(slot)
+	await get_tree().create_timer(3.0).timeout
+	if horde.is_alive(slot) and horde.position_of(slot).distance_to(start) < 0.05:
 		print("  aviso: el zombi no se ha movido")
 	var points := me.points
 	for i in 40:
-		if game.director.alive_zombies().is_empty():
+		var target := -1
+		for k in horde.active.size():
+			if horde.is_alive(horde.active[k]):
+				target = horde.active[k]
+				break
+		if target < 0:
 			await get_tree().create_timer(0.2).timeout
 			continue
-		var target := game.director.alive_zombies()[0]
-		var to := target.global_position - me.global_position
-		to.y = 0.0
-		target.request_hit(30.0, String(me.name), to.normalized(), 0.1, Zombie.HIT_BULLET)
+		horde.request_hit(target, 30.0, String(me.name), Vector3.FORWARD, 0.1, Zombie.HIT_BULLET)
 		await get_tree().create_timer(0.1).timeout
 		if me.points > points:
 			break

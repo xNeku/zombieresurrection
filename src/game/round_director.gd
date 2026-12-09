@@ -30,6 +30,8 @@ const TEAM_KEYS := {"zombie_health": "Vida de los zombis (%)", "zombie_speed": "
 @export var shockwave_scene: PackedScene
 ## Dónde se crean zombis y potenciadores (dentro del mundo 3D).
 @export var zombie_root: Node3D
+## Los zombis normales (miles, sin nodos). Los élites y jefes van como nodos en `zombie_root`.
+@export var horde: ZombieHorde
 @export var power_up_root: Node3D
 
 @export_group("Ritmo")
@@ -80,6 +82,12 @@ func start(map: GameMap) -> void:
 	_timer = first_delay
 
 
+## Zombis vivos en total (horda + élites y jefes).
+func alive_count() -> int:
+	return _alive.size() + horde.count
+
+
+## Élites y jefes vivos (nodos). Los normales están en `horde`.
 func alive_zombies() -> Array[Zombie]:
 	return _alive
 
@@ -129,7 +137,7 @@ func _process(delta: float) -> void:
 				_begin_round()
 		Phase.ACTIVE:
 			_spawn_tick(delta)
-			if _to_spawn <= 0 and _special_pending <= 0 and _alive.is_empty():
+			if _to_spawn <= 0 and _special_pending <= 0 and _alive.is_empty() and horde.count == 0:
 				_end_round()
 	_sync_timer -= delta
 	if _sync_timer <= 0.0 and phase != Phase.GAME_OVER:
@@ -274,6 +282,8 @@ func _round_started(r: int) -> void:
 		Events.announce.emit("RONDA %d · SE ACERCA ALGO GRANDE" % r, Color(0.85, 0.12, 0.05))
 	elif r % 5 == 0:
 		Events.announce.emit("RONDA %d · UN ÉLITE CAMINA ENTRE ELLOS" % r, Color(0.9, 0.5, 0.1))
+	elif difficulty.is_tide(r):
+		Events.announce.emit("RONDA %d · LA MAREA" % r, Color(0.75, 0.05, 0.05))
 
 
 func _end_round() -> void:
@@ -399,14 +409,16 @@ func _spawn_tick(delta: float) -> void:
 	var player_count := players().size()
 	_timer = difficulty.interval(round_number, player_count)
 	var max_alive := difficulty.max_alive(round_number, player_count)
-	if _alive.size() >= max_alive:
+	if alive_count() >= max_alive:
 		return
 	var total := _zombie_count(round_number)
 	if _special_pending > 0 and (round_number % 10 == 0 or _spawned >= total / 4):
 		_special_pending -= 1
 		_spawn_one(boss_type if round_number % 10 == 0 else elite_type)
 		return
-	if _to_spawn > 0:
+	for i in mini(difficulty.batch(round_number), max_alive - alive_count()):
+		if _to_spawn <= 0:
+			break
 		_to_spawn -= 1
 		_spawned += 1
 		_spawn_one(zombie_types[randi() % zombie_types.size()])
@@ -432,6 +444,10 @@ func _spawn_one(type: ZombieType) -> void:
 	var at := spawn.global_position
 	if spawn.barricade == null:
 		at += Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))
+	if not boss and not type.elite:
+		var bar := horde._barricades.find(spawn.barricade) if spawn.barricade else -1
+		horde.spawn(zombie_types.find(type), at, health, speed, bar)
+		return
 	_spawn_zombie.rpc(_next_id, _all_types.find(type), at, health, speed, barricade_path)
 	_next_id += 1
 
@@ -496,6 +512,16 @@ func zombie_killed(zombie: Zombie, killer: String, flags: int, overkill: bool) -
 		_spawn_power_up(zombie.global_position)
 
 
+## Host: un zombi de la horda ha muerto (puntos y potenciadores).
+func horde_killed(at: Vector3, type: ZombieType, killer: String, flags: int) -> void:
+	if killer != "":
+		award(killer, 130 if flags & Zombie.HIT_MELEE else type.points_kill, true, at, bool(flags & Zombie.HIT_MELEE))
+	var chance := type.drop_chance * (1.0 + team_stat("drop_chance"))
+	if _drops < max_power_ups_per_round and randf() < chance and not power_ups.is_empty():
+		_drops += 1
+		_spawn_power_up(at)
+
+
 ## Host: da puntos a un jugador (por su nombre de nodo).
 func award(player_name: String, points: int, is_kill: bool, at: Vector3 = Vector3.ZERO, melee: bool = false) -> void:
 	var player := Game.current.find_player(player_name)
@@ -511,6 +537,7 @@ func roar(at: Vector3, radius: float) -> void:
 	for zombie in _alive:
 		if zombie.global_position.distance_to(at) < radius:
 			zombie.hasten(8.0)
+	horde.hasten(at, radius, 8.0)
 	roar_fx.rpc(at)
 
 
@@ -639,9 +666,7 @@ func _take_power_up(node_name: String, player_name: String) -> void:
 			Events.camera_shake_requested.emit(0.6, 0.6)
 			Game.current.flash_screen(Color(1, 0.7, 0.4))
 			if multiplayer.is_server():
-				for zombie in _alive.duplicate():
-					if not zombie.is_elite():
-						zombie.die.rpc(Vector3.UP, false)
+				horde.kill_all()
 				for player in players():
 					player.add_points.rpc_id(player.get_multiplayer_authority(), 400)
 		PowerUpData.Kind.CARPENTER:
@@ -686,10 +711,9 @@ func roar_fx(at: Vector3) -> void:
 func summon(at: Vector3, count: int) -> void:
 	for i in count:
 		var offset := Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
-		var type := zombie_types[randi() % zombie_types.size()]
-		_spawn_zombie.rpc(_next_id, _all_types.find(type), at + offset, round_health(round_number) * 0.7,
-				randf_range(type.run_speed.x, type.run_speed.y), NodePath())
-		_next_id += 1
+		var type_i := randi() % zombie_types.size()
+		var type := zombie_types[type_i]
+		horde.spawn(type_i, at + offset, round_health(round_number) * 0.7, randf_range(type.run_speed.x, type.run_speed.y), -1)
 
 
 func open_zones(zones: PackedStringArray) -> void:
